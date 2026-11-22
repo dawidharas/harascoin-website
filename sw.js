@@ -1,7 +1,7 @@
 /* HarasCoin – service worker (PWA). Strony zawsze z sieci, bez sieci: zapisana kopia albo /offline.html.
    API nigdy nie jest buforowane. Zmiana VERSION czyści stare bufory. */
-const VERSION = "harascoin-pwa-1";
-const SHELL = ["/offline.html", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/manifest.webmanifest", "/og-image.jpg"];
+const VERSION = "harascoin-pwa-2";
+const SHELL = ["/offline.html", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/manifest.webmanifest", "/og-image.jpg", "/fonts/space-grotesk.woff", "/fonts/ibm-plex-sans.woff"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0D">
+<meta name="description" content="HarasCoin App – interaktywne demo: konto PLN/EUR, karta, płatności, krypto i asystent Julia AI.">
+<link rel="icon" type="image/png" href="/app/icon-192.png"><link rel="apple-touch-icon" href="/app/apple-touch-icon.png"><link rel="manifest" href="/app/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HarasCoin App">
+<title>HarasCoin App · Demo</title>
+
+<style>
+@font-face{font-family:'Space Grotesk';src:url(/fonts/space-grotesk.woff) format('woff');font-weight:300 700;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(/fonts/ibm-plex-sans.woff) format('woff');font-weight:400 600;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(/fonts/ibm-plex-mono-regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(/fonts/ibm-plex-mono-medium.woff) format('woff');font-weight:500;font-display:swap}
+:root{--bg:#0A0A0D;--surface:#131319;--surface2:#1A1A22;--ink:#EDEDF2;--muted:#8D8D9A;--garnet:#A5443F;--garnet-hot:#D2554D;--garnet-dim:#5C2926;--steel:#45566B;--ok:#3FB37F;--warn:#E0A33B;--line:rgba(237,237,242,.10);--line2:rgba(237,237,242,.2);
+  --head:"Space Grotesk",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050507;color:var(--ink);font:15px/1.45 var(--body)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--garnet-hot);outline-offset:2px}
+.num{font-family:var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* phone frame on desktop, full screen on mobile */
+#app{position:relative;max-width:430px;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:600px){body{display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 20%,#1b0f10,#050507)}#app{height:min(900px,94dvh);border-radius:38px;border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 8px #0d0d11}}
+
+.demo-badge{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;z-index:30;font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--warn);border:1px solid rgba(224,163,59,.45);background:rgba(224,163,59,.08);padding:4px 8px;border-radius:999px;pointer-events:auto}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 18px 110px;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.screen{display:none;animation:fade .25s ease}.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;margin:2px 0 18px;padding-right:62px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--garnet),var(--garnet-dim));display:grid;place-items:center;font:700 14px var(--head)}
+.top h1{font:600 19px var(--head);margin:0}
+.top small{display:block;color:var(--muted);font-size:12.5px}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--surface)}
+.icon-btn svg,.qa svg,.tab svg,.row-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* balance hero */
+.hero{border-radius:24px;padding:20px;background:radial-gradient(120% 140% at 100% 0%,rgba(165,68,63,.55),transparent 55%),linear-gradient(160deg,#1c1316,#121217);border:1px solid var(--line2);position:relative;overflow:hidden}
+.hero .label{color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.hero .big{font:700 36px var(--head);margin:6px 0 2px;letter-spacing:-.02em}
+.hero .sub{color:var(--muted);font-size:13px}
+.eye{color:var(--muted);display:inline-flex;gap:6px;align-items:center;font-size:12px}
+.accounts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.acc{border-radius:14px;padding:11px 12px;background:rgba(10,10,13,.55);border:1px solid var(--line);text-align:left}
+.acc b{display:block;font:600 16px var(--head)}
+.acc span{color:var(--muted);font-size:12px}
+.acc.sel{border-color:var(--garnet-hot)}
+.flag{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 9px var(--mono);background:var(--steel);margin-right:6px;vertical-align:-3px}
+
+.qas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 6px}
+.qa{display:grid;justify-items:center;gap:7px;font-size:12px;color:var(--ink)}
+.qa i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-style:normal;transition:transform .15s}
+.qa:active i{transform:scale(.94)}
+.qa.primary i{background:var(--garnet);border-color:transparent}
+
+h2{font:600 16px var(--head);margin:24px 0 10px;display:flex;justify-content:space-between;align-items:center}
+h2 a,h2 button{font:500 13px var(--body);color:var(--garnet-hot)}
+.card-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface2);flex:none;font:600 14px var(--head)}
+.row .mid{flex:1;min-width:0}
+.row .mid b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-toggle] .mid b,[data-set] .mid b{white-space:normal}
+.row .mid small{color:var(--muted);font-size:12px}
+.row .amt{font:600 15px var(--head);text-align:right;white-space:nowrap}
+.row .amt small{display:block;font:400 11.5px var(--body);color:var(--muted)}
+.plus{color:var(--ok)}
+.empty{color:var(--muted);text-align:center;padding:22px 0;font-size:13px}
+
+/* insights */
+.ins{display:flex;gap:16px;align-items:center;padding:14px}
+.donut{width:92px;height:92px;border-radius:50%;flex:none;position:relative}
+.donut::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--surface)}
+.donut span{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font:600 13px var(--head);text-align:center;line-height:1.1}
+.legend{flex:1;display:grid;gap:6px;font-size:12.5px}
+.legend div{display:flex;justify-content:space-between;gap:8px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:7px}
+
+/* chips, segmented */
+.chips{display:flex;gap:8px;overflow-x:auto;margin:4px 0 12px;scrollbar-width:none}
+.chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line2);font-size:13px;white-space:nowrap;color:var(--muted)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;padding:11px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);outline:none;margin-bottom:10px}
+
+/* card screen */
+.bank-card{aspect-ratio:1.586;border-radius:20px;padding:20px;position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(110% 120% at 0% 0%,#c6514a 0%,transparent 55%),radial-gradient(120% 120% at 100% 100%,#2a1416,transparent 60%),linear-gradient(135deg,#7c2f2b,#1a0d0e);
+  box-shadow:0 20px 50px rgba(165,68,63,.28);transition:filter .3s, transform .5s;transform-style:preserve-3d;cursor:pointer}
+.bank-card.frozen{filter:grayscale(1) brightness(.7)}
+.bank-card .chipi{width:42px;height:32px;border-radius:7px;background:linear-gradient(135deg,#e8d19a,#a8884a);margin-top:26px}
+.bank-card .pan{font:500 19px var(--mono);letter-spacing:.14em;margin-top:18px}
+.bank-card .bot{position:absolute;left:20px;right:20px;bottom:16px;display:flex;justify-content:space-between;align-items:end;font-size:11px;letter-spacing:.08em}
+.bank-card .logo{position:absolute;top:16px;left:18px;display:flex;gap:8px;align-items:center;font:700 15px var(--head);letter-spacing:.02em}
+.bank-card .logo img{width:28px;height:28px;border-radius:7px}
+.bank-card .net{font:700 italic 18px var(--head);opacity:.9}
+.frozen-tag{position:absolute;top:16px;right:16px;background:rgba(0,0,0,.55);padding:4px 9px;border-radius:999px;font:600 11px var(--mono);letter-spacing:.1em;display:none}
+.bank-card.frozen .frozen-tag{display:block}
+.toggle{width:46px;height:28px;border-radius:999px;background:var(--line2);position:relative;transition:.2s;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--garnet)}.toggle.on::after{left:21px}
+input[type=range]{width:100%;accent-color:var(--garnet-hot)}
+
+/* crypto */
+.coin{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--head);flex:none;color:#fff}
+.spark{width:64px;height:28px;flex:none}
+.chg{font-size:12px}.up{color:var(--ok)}.down{color:#e5655d}
+.har{margin-top:14px;border-radius:var(--r);padding:16px;border:1px dashed rgba(210,85,77,.6);background:linear-gradient(160deg,rgba(165,68,63,.16),rgba(19,19,25,.6))}
+.har h3{margin:0 0 4px;font:600 16px var(--head);display:flex;align-items:center;gap:10px}
+.pill{font:600 10.5px var(--mono);letter-spacing:.1em;padding:3px 8px;border-radius:999px;background:rgba(224,163,59,.12);color:var(--warn);border:1px solid rgba(224,163,59,.4)}
+.har p{color:var(--muted);font-size:13px;margin:6px 0 10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:12.5px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right}
+
+/* bottom tabs */
+nav.tabs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:rgba(10,10,13,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:20}
+.tab{display:grid;justify-items:center;gap:3px;font-size:10.5px;color:var(--muted);padding:6px 0}
+.tab.on{color:var(--ink)}.tab.on svg{stroke:var(--garnet-hot)}
+.jl-launch{position:absolute;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:35;width:60px;height:60px;border-radius:50%;border:1px solid rgba(210,85,77,.6);background:#0b0b0d;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:jlglow 2.8s infinite}
+.jl-launch img{width:40px;height:auto}
+.jl-dot{position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid #0b0b0d}
+@keyframes jlglow{0%{box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 0 rgba(210,85,77,.5)}70%{box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 14px rgba(210,85,77,0)}100%{box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 0 rgba(210,85,77,0)}}
+.jl-teaser{position:absolute;right:88px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:35;max-width:230px;background:#EDEDF2;color:#0A0A0D;font-size:13.5px;font-weight:600;line-height:1.4;padding:10px 30px 10px 13px;border-radius:14px 14px 4px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;animation:fade .3s ease}
+.jl-teaser button{position:absolute;top:3px;right:8px;font-size:17px;color:#666;padding:2px}
+.jl-panel{position:absolute;inset:calc(10px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)) 8px;z-index:55;background:#0b0b0e;border:1px solid var(--line2);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7);animation:fade .25s ease}
+.jl-panel[hidden],.jl-launch[hidden]{display:none}
+.jl-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.jl-head img{width:28px;height:auto}
+.jl-head b{display:block;font:600 15px var(--head)}
+.jl-head small{display:block;color:var(--muted);font-size:11.5px}
+.jl-x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--surface2);color:var(--muted)}
+.jl-body{flex:1;overflow-y:auto;padding:16px}
+.jl-body.live{padding:0;overflow:hidden}
+.jl-body iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+.jhero{border-radius:24px;padding:20px;background:radial-gradient(120% 120% at 100% 0%,rgba(210,85,77,.45),transparent 60%),linear-gradient(160deg,#1c1316,#121217);border:1px solid var(--line2)}
+.jhero h3{font:600 20px var(--head);margin:0 0 4px}
+.jhero p{color:var(--muted);margin:0;font-size:13.5px}
+.jlist{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.jlist li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.jlist li:last-child{border-bottom:0}
+.jlist b{display:block;font-weight:500}.jlist small{color:var(--muted);font-size:12.5px}
+.jlist i{width:30px;height:30px;border-radius:9px;background:rgba(210,85,77,.14);color:var(--garnet-hot);display:grid;place-items:center;font:600 13px var(--head);font-style:normal;flex:none}
+.jdisc{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}
+.avatar-btn{border-radius:50%}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#121218;border-radius:26px 26px 0 0;border-top:1px solid var(--line2);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:50;padding:10px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet-x{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--surface2);color:var(--muted);font-size:14px;z-index:2}
+.sheet h3{padding-right:40px}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:0 auto 12px}
+.sheet h3{font:600 19px var(--head);margin:0 0 4px}
+.sheet .lead{color:var(--muted);font-size:13px;margin:0 0 14px}
+.btn{width:100%;padding:15px;border-radius:15px;background:var(--garnet);color:#fff;font:600 15px var(--head);margin-top:14px;transition:opacity .2s, transform .1s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--ink)}
+.field{display:block;margin:10px 0}
+.field span{display:block;color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.field input,.field select{width:100%;padding:13px 14px;border-radius:13px;background:var(--surface2);border:1px solid var(--line);outline:none}
+.field input:focus{border-color:var(--garnet-hot)}
+.amount-display{text-align:center;font:700 44px var(--head);margin:8px 0 2px;letter-spacing:-.02em}
+.amount-display small{font-size:22px;color:var(--muted);margin-left:6px}
+.amount-hint{text-align:center;color:var(--muted);font-size:12.5px;min-height:18px}
+.amount-hint.err{color:#e5655d}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.keypad button{padding:15px 0;border-radius:14px;background:var(--surface2);font:600 20px var(--head)}
+.keypad button:active{background:var(--line2)}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px;margin:6px 0 10px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--bg);color:var(--ink)}
+.summary{background:var(--surface2);border-radius:14px;padding:4px 14px;margin:12px 0}
+.summary div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.summary div:last-child{border-bottom:0}.summary span{color:var(--muted)}
+.success{text-align:center;padding:18px 0 4px}
+.success .tick{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:rgba(63,179,127,.14);display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.success .tick svg{width:44px;height:44px;stroke:var(--ok);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .2s forwards}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.bio{text-align:center;padding:26px 0}
+.bio .ring{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--garnet-hot);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.code{font:700 40px var(--mono);letter-spacing:.18em;text-align:center;margin:14px 0 6px}
+.timer{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--garnet-hot);transition:width 1s linear}
+.contacts{display:flex;gap:14px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
+.contact{display:grid;justify-items:center;gap:6px;font-size:12px;min-width:58px}
+.contact i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--head);font-style:normal;color:#fff}
+.qr{width:180px;height:180px;margin:6px auto 12px;background:#fff;border-radius:14px;padding:10px}
+.toast{position:absolute;left:50%;top:calc(54px + env(safe-area-inset-top));transform:translate(-50%,-14px);background:#f2f2f5;color:#111;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:500;opacity:0;transition:.25s;z-index:70;pointer-events:none;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* welcome */
+#welcome{position:absolute;inset:0;z-index:60;background:radial-gradient(700px 500px at 50% 0%,rgba(165,68,63,.35),transparent 60%),var(--bg);display:flex;flex-direction:column;padding:calc(60px + env(safe-area-inset-top)) 26px calc(30px + env(safe-area-inset-bottom));transition:opacity .35s, transform .35s}
+#welcome.gone{opacity:0;transform:scale(1.03);pointer-events:none}
+#welcome img{width:84px;height:84px;border-radius:20px;box-shadow:0 0 50px rgba(210,85,77,.35),0 0 0 1px rgba(255,255,255,.08)}
+#welcome h1{font:700 32px/1.1 var(--head);margin:26px 0 10px;letter-spacing:-.02em}
+#welcome p{color:var(--muted);margin:0 0 18px}
+.feat{display:grid;gap:12px;margin:8px 0 auto}
+.feat div{display:flex;gap:12px;align-items:center;font-size:14px}
+.feat b{width:34px;height:34px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font:600 13px var(--head);color:var(--garnet-hot);flex:none}
+.disc{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px}
+.lang-sw{position:absolute;top:calc(18px + env(safe-area-inset-top));right:20px;display:flex;gap:4px}
+.lang-sw button{padding:5px 9px;border-radius:8px;font:600 12px var(--mono);color:var(--muted);border:1px solid transparent}
+.lang-sw button.on{color:var(--ink);border-color:var(--line2)}
+.note{font-size:12px;color:var(--muted);margin:10px 2px 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="demo-badge" id="demoBadge" role="button" tabindex="0">DEMO</div>
+
+  <section id="welcome">
+    <div class="lang-sw"><button data-lang="pl" class="on">PL</button><button data-lang="en">EN</button><button data-lang="nl">NL</button><button data-lang="zh">中文</button></div>
+    <img src="data:image/webp;base64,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" alt="HarasCoin App">
+    <h1 data-t="wTitle"></h1>
+    <p data-t="wLead"></p>
+    <div class="feat">
+      <div><b>01</b><span data-t="wF1"></span></div>
+      <div><b>02</b><span data-t="wF2"></span></div>
+      <div><b>03</b><span data-t="wF3"></span></div>
+      <div><b>04</b><span data-t="wF4"></span></div>
+    </div>
+    <button class="btn" id="enter" data-t="wEnter"></button>
+    <div class="disc" data-t="wDisc"></div>
+  </section>
+
+  <main id="main">
+    <section class="screen on" id="s-home"></section>
+    <section class="screen" id="s-pay"></section>
+    <section class="screen" id="s-card"></section>
+    <section class="screen" id="s-crypto"></section>
+    <section class="screen" id="s-profile"></section>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg><span data-t="tHome"></span></button>
+    <button class="tab" data-tab="pay"><svg viewBox="0 0 24 24"><path d="M7 7h13l-4-4"/><path d="M17 17H4l4 4"/></svg><span data-t="tPay"></span></button>
+    <button class="tab" data-tab="card"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg><span data-t="tCard"></span></button>
+    <button class="tab" data-tab="crypto"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4m0 0h4.5a2 2 0 0 1 0 4H9.5V8m1.5-2v2m0 8v2"/></svg><span data-t="tCrypto"></span></button>
+    <button class="tab" data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-t="tProfile"></span></button>
+  </nav>
+  <button class="jl-launch" id="jlLaunch" type="button" aria-haspopup="dialog" aria-controls="jlPanel"><img src="data:image/webp;base64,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" alt=""><span class="jl-dot" aria-hidden="true"></span></button>
+  <div class="jl-teaser" id="jlTeaser" hidden><span id="jlTeaserT"></span><button type="button" id="jlTeaserX" aria-label="✕">×</button></div>
+  <section class="jl-panel" id="jlPanel" role="dialog" aria-modal="true" aria-labelledby="jlTitle" hidden>
+    <header class="jl-head"><img src="data:image/webp;base64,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" alt=""><div><b id="jlTitle">Julia AI · <span data-t="jName"></span></b><small data-t="jHeadSub"></small></div><button type="button" class="jl-x" id="jlClose" aria-label="✕">✕</button></header>
+    <div class="jl-body" id="jlBody"></div>
+  </section>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><button class="sheet-x" data-close aria-label="Zamknij">✕</button><div id="sheetBody"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ============ i18n ============ */
+var T={pl:{
+ jTeaser:"Cześć! Jestem Julia 👋 Zapytać o kursy, spółki albo krypto?",jAria:"Porozmawiaj z Julią AI",jHeadSub:"Fakty i dane · bez porad inwestycyjnych",
+ tJulia:"Julia",jName:"Rynki",jLead:"Asystent inwestora w Twojej aplikacji",jTitle:"Zapytaj Julię o rynki",jHero:"Kursy, wyniki spółek, wiadomości i symulacje strategii – w zwykłej rozmowie, po polsku.",jOpen:"Otwórz Julię · Rynki",jCan:"Co potrafi",jC1:"Kursy na żywo",jC1s:"Akcje, indeksy, waluty i krypto",jC2:"Wyniki spółek",jC2s:"Przychody, zysk i marże z raportów SEC",jC3:"Wiadomości o spółkach",jC3s:"Najnowsze nagłówki i raporty bieżące 8-K",jC4:"Transakcje polityków",jC4s:"Jawne zgłoszenia członków Kongresu USA",jC5:"Laboratorium strategii",jC5s:"Test strategii na historii i symulacja Monte Carlo",jC6:"Alerty cenowe",jC6s:"Powiadomienie, gdy kurs przekroczy Twój próg",jDisc:"Julia podaje fakty i dane, nie rekomendacje inwestycyjne. Nie składa zleceń i nie podaje sygnałów kupna ani sprzedaży.",jNote:"W aplikacji na harascoin.io Julia otwiera się tutaj, w tym okienku. W tym podglądzie przycisk otwiera ją w nowym oknie.",
+ wTitle:"Jedna aplikacja na płatności, portfel i krypto",wLead:"Zobacz, jak będzie działać HarasCoin. To interaktywne demo na przykładowych danych.",
+ wF1:"Konto w PLN i EUR, przelewy i wymiana walut",wF2:"Karta wirtualna z zamrażaniem i limitami",wF3:"Portfel krypto w jednym miejscu z kontem",wF4:"Token HAR, gdy będzie gotowy whitepaper",
+ wEnter:"Wejdź do demo",wDisc:"Demo · brak prawdziwych pieniędzy i transakcji. Usługi płatnicze będą świadczone przez regulowanego partnera.",
+ tHome:"Start",tPay:"Płatności",tCard:"Karta",tCrypto:"Krypto",tProfile:"Profil",
+ hello:"Cześć",user:"Użytkownik demo",total:"Łączne saldo",hide:"Ukryj",show:"Pokaż",cryptoIncl:"w tym krypto",
+ qSend:"Wyślij",qReceive:"Odbierz",qTopup:"Doładuj",qExchange:"Wymień",qCode:"Kod",
+ recent:"Ostatnie transakcje",all:"Wszystkie",month:"Wydatki w tym miesiącu",
+ cFood:"Jedzenie",cShop:"Zakupy",cTransport:"Transport",cBills:"Rachunki",cFun:"Rozrywka",cIncome:"Wpływ",cTransfer:"Przelew",cExchange:"Wymiana",cCrypto:"Krypto",cTopup:"Doładowanie",
+ payTitle:"Płatności",payLead:"Przelewy, kody płatności i wymiana walut",contacts:"Kontakty",newTransfer:"Nowy przelew",toIban:"Na numer rachunku",payCode:"Kod płatności w sklepie",payCodeSub:"6 cyfr · ważny 2 minuty",exchange:"Wymiana walut",exchangeSub:"PLN ⇄ EUR po kursie rynkowym",receive:"Odbierz pieniądze",receiveSub:"Numer rachunku i kod QR",topup:"Doładuj konto",topupSub:"Kartą z innego banku",
+ sendTo:"Komu wysyłasz?",recipient:"Odbiorca",iban:"Numer rachunku (IBAN)",name:"Nazwa odbiorcy",next:"Dalej",title:"Tytuł",titleDef:"Przelew",from:"Z konta",amount:"Kwota",available:"Dostępne",tooMuch:"Brak wystarczających środków",confirm:"Potwierdź",confirmPay:"Potwierdź przelew",fee:"Opłata",free:"0,00 zł",arrives:"Dotrze",instant:"Natychmiast",sent:"Wysłano!",sentLead:"Przelew zrealizowany (demo).",done:"Gotowe",bio:"Potwierdź Face ID…",cancel:"Anuluj",
+ codeLead:"Podaj ten kod przy kasie lub w sklepie internetowym.",codeExp:"Kod wygasa za",codeNew:"Nowy kod",
+ exFrom:"Sprzedajesz",exTo:"Otrzymasz",rate:"Kurs",exDone:"Wymieniono!",
+ recLead:"Udostępnij dane rachunku osobie, która ma Ci przelać pieniądze.",holder:"Właściciel",copy:"Kopiuj dane",copied:"Skopiowano (dane przykładowe)",demoIban:"Przykładowy numer, nie przyjmuje wpłat",
+ topLead:"W demo środki pojawiają się od razu.",topDone:"Konto doładowane (demo)",
+ cardTitle:"Karta",cardVirtual:"Karta wirtualna",cardHolder:"UŻYTKOWNIK DEMO",freeze:"Zamroź kartę",freezeSub:"Natychmiast blokuje płatności",frozen:"ZAMROŻONA",frozenT:"Karta zamrożona",unfrozenT:"Karta odmrożona",online:"Płatności internetowe",contactless:"Płatności zbliżeniowe",limit:"Miesięczny limit",showData:"Pokaż dane karty",showDataT:"W demo dane karty są ukryte.",order:"Zamów HarasChip",orderSub:"Fizyczna karta-pierścień · wkrótce",orderT:"HarasChip jest na etapie prototypu. Zapisy wkrótce.",cardSpent:"Wydano w tym miesiącu",tapFlip:"Stuknij kartę, aby ją odwrócić",cvvHidden:"CVV ukryte w demo",
+ crTitle:"Krypto",crValue:"Wartość portfela krypto",crPrices:"Kursy przykładowe, aktualizowane co kilka sekund",buy:"Kup",sell:"Sprzedaj",holdings:"Twoje aktywa",market:"Rynek",
+ harT:"Token HAR",soon:"WKRÓTCE",harP:"Natywny token ekosystemu HarasCoin. Szczegóły zostaną opublikowane w whitepaperze zgodnym z MiCA. Token nie jest dziś oferowany publicznie.",harSupply:"Podaż robocza",harSupplyV:"21 000 000 HAR · do potwierdzenia",harWp:"Whitepaper",harWpV:"w przygotowaniu",harSale:"Sprzedaż publiczna",harSaleV:"brak",harMore:"Więcej na harascoin.io",
+ buyT:"Kup",sellT:"Sprzedaj",payWith:"Płacisz z konta PLN",receiveTo:"Wpływ na konto PLN",youGet:"Otrzymasz",bought:"Kupiono (demo)",soldT:"Sprzedano (demo)",notEnough:"Za mało środków",
+ prTitle:"Profil",lang:"Język",security:"Bezpieczeństwo",biometric:"Logowanie Face ID / odcisk palca",notif:"Powiadomienia o transakcjach",about:"O tej aplikacji",aboutP:"To interaktywne demo aplikacji HarasCoin. Wszystkie salda, karty i transakcje są przykładowe. Docelowo konto i płatności będzie prowadził regulowany partner Banking-as-a-Service; trwają rozmowy.",reset:"Przywróć dane demo",resetT:"Przywrócono dane demo",site:"Strona harascoin.io",version:"Wersja demo",
+ today:"Dziś",yesterday:"Wczoraj",details:"Szczegóły transakcji",status:"Status",completed:"Zrealizowana",category:"Kategoria",date:"Data",account:"Konto",ref:"Nr referencyjny",
+ filterAll:"Wszystkie",filterIn:"Wpływy",filterOut:"Wydatki",searchPh:"Szukaj transakcji",noTx:"Brak transakcji",
+ demoInfo:"To demo: dane są przykładowe, nic nie jest naprawdę wysyłane."},
+en:{
+ jTeaser:"Hi! I’m Julia 👋 Want to ask about prices, companies or crypto?",jAria:"Chat with Julia AI",jHeadSub:"Facts and data · no investment advice",
+ tJulia:"Julia",jName:"Markets",jLead:"An investor assistant inside your app",jTitle:"Ask Julia about markets",jHero:"Prices, company results, news and strategy simulations – in a plain conversation.",jOpen:"Open Julia · Markets",jCan:"What she can do",jC1:"Live prices",jC1s:"Stocks, indices, currencies and crypto",jC2:"Company results",jC2s:"Revenue, profit and margins from SEC filings",jC3:"Company news",jC3s:"Latest headlines and 8-K current reports",jC4:"Politicians’ trades",jC4s:"Public disclosures by US Congress members",jC5:"Strategy lab",jC5s:"Historical backtest and Monte Carlo simulation",jC6:"Price alerts",jC6s:"A notification when a price crosses your level",jDisc:"Julia gives facts and data, not investment advice. She places no orders and gives no buy or sell signals.",jNote:"In the app on harascoin.io Julia opens right here in this window. In this preview the button opens her in a new window.",
+ wTitle:"One app for payments, wallet and crypto",wLead:"See how HarasCoin will work. This is an interactive demo with sample data.",
+ wF1:"PLN and EUR account, transfers and FX",wF2:"Virtual card with freeze and limits",wF3:"Crypto wallet next to your account",wF4:"HAR token once the whitepaper is ready",
+ wEnter:"Enter the demo",wDisc:"Demo · no real money or transactions. Payment services will be provided by a regulated partner.",
+ tHome:"Home",tPay:"Payments",tCard:"Card",tCrypto:"Crypto",tProfile:"Profile",
+ hello:"Hi",user:"Demo user",total:"Total balance",hide:"Hide",show:"Show",cryptoIncl:"incl. crypto",
+ qSend:"Send",qReceive:"Receive",qTopup:"Top up",qExchange:"Exchange",qCode:"Code",
+ recent:"Recent transactions",all:"See all",month:"Spending this month",
+ cFood:"Food",cShop:"Shopping",cTransport:"Transport",cBills:"Bills",cFun:"Entertainment",cIncome:"Income",cTransfer:"Transfer",cExchange:"Exchange",cCrypto:"Crypto",cTopup:"Top-up",
+ payTitle:"Payments",payLead:"Transfers, payment codes and currency exchange",contacts:"Contacts",newTransfer:"New transfer",toIban:"To an account number",payCode:"In-store payment code",payCodeSub:"6 digits · valid 2 minutes",exchange:"Currency exchange",exchangeSub:"PLN ⇄ EUR at market rate",receive:"Receive money",receiveSub:"Account number and QR code",topup:"Top up",topupSub:"With a card from another bank",
+ sendTo:"Who are you sending to?",recipient:"Recipient",iban:"Account number (IBAN)",name:"Recipient name",next:"Next",title:"Reference",titleDef:"Transfer",from:"From",amount:"Amount",available:"Available",tooMuch:"Insufficient funds",confirm:"Confirm",confirmPay:"Confirm transfer",fee:"Fee",free:"€0.00",arrives:"Arrives",instant:"Instantly",sent:"Sent!",sentLead:"Transfer completed (demo).",done:"Done",bio:"Confirm with Face ID…",cancel:"Cancel",
+ codeLead:"Enter this code at the checkout or in an online shop.",codeExp:"Code expires in",codeNew:"New code",
+ exFrom:"You sell",exTo:"You get",rate:"Rate",exDone:"Exchanged!",
+ recLead:"Share your account details with the person paying you.",holder:"Holder",copy:"Copy details",copied:"Copied (sample details)",demoIban:"Sample number, does not accept payments",
+ topLead:"In the demo, funds appear instantly.",topDone:"Account topped up (demo)",
+ cardTitle:"Card",cardVirtual:"Virtual card",cardHolder:"DEMO USER",freeze:"Freeze card",freezeSub:"Blocks payments instantly",frozen:"FROZEN",frozenT:"Card frozen",unfrozenT:"Card unfrozen",online:"Online payments",contactless:"Contactless payments",limit:"Monthly limit",showData:"Show card details",showDataT:"Card details are hidden in the demo.",order:"Order HarasChip",orderSub:"Physical ring card · coming soon",orderT:"HarasChip is a prototype. Sign-ups coming soon.",cardSpent:"Spent this month",tapFlip:"Tap the card to flip it",cvvHidden:"CVV hidden in demo",
+ crTitle:"Crypto",crValue:"Crypto portfolio value",crPrices:"Sample prices, updated every few seconds",buy:"Buy",sell:"Sell",holdings:"Your assets",market:"Market",
+ harT:"HAR token",soon:"SOON",harP:"The native token of the HarasCoin ecosystem. Details will be published in a MiCA-compliant whitepaper. The token is not offered to the public today.",harSupply:"Working supply",harSupplyV:"21,000,000 HAR · to be confirmed",harWp:"Whitepaper",harWpV:"in preparation",harSale:"Public sale",harSaleV:"none",harMore:"More on harascoin.io",
+ buyT:"Buy",sellT:"Sell",payWith:"Paid from PLN account",receiveTo:"Credited to PLN account",youGet:"You get",bought:"Bought (demo)",soldT:"Sold (demo)",notEnough:"Not enough funds",
+ prTitle:"Profile",lang:"Language",security:"Security",biometric:"Face ID / fingerprint login",notif:"Transaction notifications",about:"About this app",aboutP:"This is an interactive demo of the HarasCoin app. All balances, cards and transactions are samples. The account and payments will be provided by a regulated Banking-as-a-Service partner; talks are ongoing.",reset:"Reset demo data",resetT:"Demo data reset",site:"harascoin.io website",version:"Demo version",
+ today:"Today",yesterday:"Yesterday",details:"Transaction details",status:"Status",completed:"Completed",category:"Category",date:"Date",account:"Account",ref:"Reference no.",
+ filterAll:"All",filterIn:"Income",filterOut:"Spending",searchPh:"Search transactions",noTx:"No transactions",
+ demoInfo:"This is a demo: data is sample only, nothing is really sent."},
+nl:{
+ jTeaser:"Hoi! Ik ben Julia 👋 Iets vragen over koersen, bedrijven of crypto?",jAria:"Chat met Julia AI",jHeadSub:"Feiten en data · geen beleggingsadvies",
+ tJulia:"Julia",jName:"Markten",jLead:"Een beleggersassistent in je app",jTitle:"Vraag Julia over de markten",jHero:"Koersen, bedrijfsresultaten, nieuws en strategiesimulaties – in een gewoon gesprek.",jOpen:"Open Julia · Markten",jCan:"Wat ze kan",jC1:"Live koersen",jC1s:"Aandelen, indices, valuta en crypto",jC2:"Bedrijfsresultaten",jC2s:"Omzet, winst en marges uit SEC-rapporten",jC3:"Bedrijfsnieuws",jC3s:"Laatste koppen en 8-K-rapporten",jC4:"Transacties van politici",jC4s:"Openbare meldingen van leden van het Amerikaanse Congres",jC5:"Strategielab",jC5s:"Historische backtest en Monte-Carlosimulatie",jC6:"Koersalerts",jC6s:"Een melding als een koers jouw grens passeert",jDisc:"Julia geeft feiten en data, geen beleggingsadvies. Ze plaatst geen orders en geeft geen koop- of verkoopsignalen.",jNote:"In de app op harascoin.io opent Julia hier in dit venster. In deze preview opent de knop haar in een nieuw venster.",
+ wTitle:"Eén app voor betalingen, wallet en crypto",wLead:"Zie hoe HarasCoin gaat werken. Dit is een interactieve demo met voorbeeldgegevens.",
+ wF1:"Rekening in PLN en EUR, overboekingen en valutawissel",wF2:"Virtuele kaart met blokkeren en limieten",wF3:"Cryptowallet naast je rekening",wF4:"HAR-token zodra de whitepaper klaar is",
+ wEnter:"Start de demo",wDisc:"Demo · geen echt geld en geen echte transacties. Betaaldiensten worden geleverd door een gereguleerde partner.",
+ tHome:"Start",tPay:"Betalen",tCard:"Kaart",tCrypto:"Crypto",tProfile:"Profiel",
+ hello:"Hoi",user:"Demogebruiker",total:"Totaal saldo",hide:"Verbergen",show:"Tonen",cryptoIncl:"waarvan crypto",
+ qSend:"Versturen",qReceive:"Ontvangen",qTopup:"Opwaarderen",qExchange:"Wisselen",qCode:"Code",
+ recent:"Recente transacties",all:"Alles",month:"Uitgaven deze maand",
+ cFood:"Eten",cShop:"Winkelen",cTransport:"Vervoer",cBills:"Rekeningen",cFun:"Vrije tijd",cIncome:"Inkomsten",cTransfer:"Overboeking",cExchange:"Wissel",cCrypto:"Crypto",cTopup:"Opwaardering",
+ payTitle:"Betalen",payLead:"Overboekingen, betaalcodes en valutawissel",contacts:"Contacten",newTransfer:"Nieuwe overboeking",toIban:"Naar een rekeningnummer",payCode:"Betaalcode in de winkel",payCodeSub:"6 cijfers · 2 minuten geldig",exchange:"Valuta wisselen",exchangeSub:"PLN ⇄ EUR tegen marktkoers",receive:"Geld ontvangen",receiveSub:"Rekeningnummer en QR-code",topup:"Opwaarderen",topupSub:"Met een kaart van een andere bank",
+ sendTo:"Naar wie stuur je geld?",recipient:"Ontvanger",iban:"Rekeningnummer (IBAN)",name:"Naam ontvanger",next:"Verder",title:"Omschrijving",titleDef:"Overboeking",from:"Van rekening",amount:"Bedrag",available:"Beschikbaar",tooMuch:"Onvoldoende saldo",confirm:"Bevestigen",confirmPay:"Overboeking bevestigen",fee:"Kosten",free:"€ 0,00",arrives:"Aankomst",instant:"Direct",sent:"Verstuurd!",sentLead:"Overboeking uitgevoerd (demo).",done:"Klaar",bio:"Bevestig met Face ID…",cancel:"Annuleren",
+ codeLead:"Geef deze code aan de kassa of in een webwinkel.",codeExp:"Code verloopt over",codeNew:"Nieuwe code",
+ exFrom:"Je verkoopt",exTo:"Je ontvangt",rate:"Koers",exDone:"Gewisseld!",
+ recLead:"Deel je rekeninggegevens met de persoon die jou betaalt.",holder:"Rekeninghouder",copy:"Gegevens kopiëren",copied:"Gekopieerd (voorbeeldgegevens)",demoIban:"Voorbeeldnummer, ontvangt geen betalingen",
+ topLead:"In de demo staat het geld er meteen op.",topDone:"Rekening opgewaardeerd (demo)",
+ cardTitle:"Kaart",cardVirtual:"Virtuele kaart",cardHolder:"DEMOGEBRUIKER",freeze:"Kaart blokkeren",freezeSub:"Blokkeert betalingen direct",frozen:"GEBLOKKEERD",frozenT:"Kaart geblokkeerd",unfrozenT:"Kaart gedeblokkeerd",online:"Online betalingen",contactless:"Contactloos betalen",limit:"Maandlimiet",showData:"Kaartgegevens tonen",showDataT:"Kaartgegevens zijn verborgen in de demo.",order:"HarasChip bestellen",orderSub:"Fysieke ringkaart · binnenkort",orderT:"HarasChip is een prototype. Aanmelden kan binnenkort.",cardSpent:"Uitgegeven deze maand",tapFlip:"Tik op de kaart om hem om te draaien",cvvHidden:"CVV verborgen in demo",
+ crTitle:"Crypto",crValue:"Waarde cryptowallet",crPrices:"Voorbeeldkoersen, elke paar seconden bijgewerkt",buy:"Kopen",sell:"Verkopen",holdings:"Jouw bezittingen",market:"Markt",
+ harT:"HAR-token",soon:"BINNENKORT",harP:"De eigen token van het HarasCoin-ecosysteem. Details verschijnen in een MiCA-conforme whitepaper. De token wordt op dit moment niet publiek aangeboden.",harSupply:"Werkvoorraad",harSupplyV:"21.000.000 HAR · nog te bevestigen",harWp:"Whitepaper",harWpV:"in voorbereiding",harSale:"Publieke verkoop",harSaleV:"geen",harMore:"Meer op harascoin.io",
+ buyT:"Kopen",sellT:"Verkopen",payWith:"Betaald vanaf PLN-rekening",receiveTo:"Bijgeschreven op PLN-rekening",youGet:"Je ontvangt",bought:"Gekocht (demo)",soldT:"Verkocht (demo)",notEnough:"Onvoldoende saldo",
+ prTitle:"Profiel",lang:"Taal",security:"Beveiliging",biometric:"Inloggen met Face ID / vingerafdruk",notif:"Meldingen bij transacties",about:"Over deze app",aboutP:"Dit is een interactieve demo van de HarasCoin-app. Alle saldi, kaarten en transacties zijn voorbeelden. De rekening en betalingen worden straks geleverd door een gereguleerde Banking-as-a-Service-partner; de gesprekken lopen.",reset:"Demogegevens herstellen",resetT:"Demogegevens hersteld",site:"Website harascoin.io",version:"Demoversie",
+ today:"Vandaag",yesterday:"Gisteren",details:"Transactiedetails",status:"Status",completed:"Uitgevoerd",category:"Categorie",date:"Datum",account:"Rekening",ref:"Referentienr.",
+ filterAll:"Alles",filterIn:"Inkomsten",filterOut:"Uitgaven",searchPh:"Transacties zoeken",noTx:"Geen transacties",
+ demoInfo:"Dit is een demo: de gegevens zijn voorbeelden, er wordt niets echt verstuurd."},
+zh:{
+ jTeaser:"你好！我是 Julia 👋 想问问行情、公司或加密资产吗？",jAria:"与 Julia AI 聊天",jHeadSub:"事实与数据 · 不构成投资建议",
+ tJulia:"Julia",jName:"市场",jLead:"应用内的投资助手",jTitle:"向 Julia 询问市场",jHero:"行情、公司业绩、新闻与策略模拟——像聊天一样简单。",jOpen:"打开 Julia · 市场",jCan:"她能做什么",jC1:"实时行情",jC1s:"股票、指数、外汇与加密资产",jC2:"公司业绩",jC2s:"来自 SEC 报告的营收、利润与利润率",jC3:"公司新闻",jC3s:"最新头条与 8-K 临时报告",jC4:"政界人士交易",jC4s:"美国国会议员的公开申报",jC5:"策略实验室",jC5s:"历史回测与蒙特卡洛模拟",jC6:"价格提醒",jC6s:"价格突破你设定的水平时通知你",jDisc:"Julia 提供事实和数据，而非投资建议。她不会下单，也不提供买卖信号。",jNote:"在 harascoin.io 的应用中，Julia 会直接在此窗口中打开。在本预览中，按钮会在新窗口中打开她。",
+ wTitle:"支付、钱包与加密资产，一个应用全搞定",wLead:"看看 HarasCoin 将如何运作。这是一个使用示例数据的交互式演示。",
+ wF1:"PLN 和 EUR 账户、转账与货币兑换",wF2:"可冻结、可设限额的虚拟卡",wF3:"与账户并列的加密钱包",wF4:"白皮书就绪后推出 HAR 代币",
+ wEnter:"进入演示",wDisc:"演示版 · 不涉及真实资金或交易。支付服务将由受监管的合作伙伴提供。",
+ tHome:"首页",tPay:"支付",tCard:"卡片",tCrypto:"加密",tProfile:"我的",
+ hello:"你好",user:"演示用户",total:"总余额",hide:"隐藏",show:"显示",cryptoIncl:"其中加密资产",
+ qSend:"转账",qReceive:"收款",qTopup:"充值",qExchange:"兑换",qCode:"付款码",
+ recent:"最近交易",all:"全部",month:"本月支出",
+ cFood:"餐饮",cShop:"购物",cTransport:"交通",cBills:"账单",cFun:"娱乐",cIncome:"收入",cTransfer:"转账",cExchange:"兑换",cCrypto:"加密",cTopup:"充值",
+ payTitle:"支付",payLead:"转账、付款码与货币兑换",contacts:"联系人",newTransfer:"新建转账",toIban:"转至银行账号",payCode:"门店付款码",payCodeSub:"6 位数字 · 2 分钟内有效",exchange:"货币兑换",exchangeSub:"按市场汇率 PLN ⇄ EUR",receive:"收款",receiveSub:"账号与二维码",topup:"账户充值",topupSub:"使用其他银行的卡",
+ sendTo:"转给谁？",recipient:"收款人",iban:"银行账号（IBAN）",name:"收款人姓名",next:"下一步",title:"附言",titleDef:"转账",from:"付款账户",amount:"金额",available:"可用",tooMuch:"余额不足",confirm:"确认",confirmPay:"确认转账",fee:"手续费",free:"0.00",arrives:"到账",instant:"即时",sent:"已转出！",sentLead:"转账已完成（演示）。",done:"完成",bio:"请用 Face ID 确认…",cancel:"取消",
+ codeLead:"在收银台或网店出示此付款码。",codeExp:"付款码有效期剩余",codeNew:"刷新付款码",
+ exFrom:"卖出",exTo:"获得",rate:"汇率",exDone:"兑换成功！",
+ recLead:"把账户信息分享给付款人。",holder:"户名",copy:"复制信息",copied:"已复制（示例信息）",demoIban:"示例账号，无法收款",
+ topLead:"演示中资金即时到账。",topDone:"充值成功（演示）",
+ cardTitle:"卡片",cardVirtual:"虚拟卡",cardHolder:"DEMO USER",freeze:"冻结卡片",freezeSub:"立即停止所有支付",frozen:"已冻结",frozenT:"卡片已冻结",unfrozenT:"卡片已解冻",online:"网上支付",contactless:"非接触支付",limit:"每月限额",showData:"查看卡片信息",showDataT:"演示中卡片信息已隐藏。",order:"预订 HarasChip",orderSub:"实体戒指卡 · 即将推出",orderT:"HarasChip 仍处于原型阶段，即将开放预约。",cardSpent:"本月已消费",tapFlip:"点击卡片可翻转",cvvHidden:"演示中隐藏 CVV",
+ crTitle:"加密",crValue:"加密钱包价值",crPrices:"示例价格，每隔几秒更新",buy:"买入",sell:"卖出",holdings:"我的资产",market:"市场",
+ harT:"HAR 代币",soon:"即将推出",harP:"HarasCoin 生态系统的原生代币。详细信息将在符合 MiCA 的白皮书中公布。该代币目前不向公众发售。",harSupply:"暂定供应量",harSupplyV:"21,000,000 HAR · 待确认",harWp:"白皮书",harWpV:"准备中",harSale:"公开发售",harSaleV:"无",harMore:"在 harascoin.io 了解更多",
+ buyT:"买入",sellT:"卖出",payWith:"从 PLN 账户付款",receiveTo:"存入 PLN 账户",youGet:"将获得",bought:"已买入（演示）",soldT:"已卖出（演示）",notEnough:"余额不足",
+ prTitle:"我的",lang:"语言",security:"安全",biometric:"Face ID / 指纹登录",notif:"交易通知",about:"关于本应用",aboutP:"这是 HarasCoin 应用的交互式演示。所有余额、卡片和交易均为示例。正式的账户与支付服务将由受监管的银行即服务（BaaS）合作伙伴提供，相关洽谈正在进行中。",reset:"重置演示数据",resetT:"演示数据已重置",site:"harascoin.io 网站",version:"演示版",
+ today:"今天",yesterday:"昨天",details:"交易详情",status:"状态",completed:"已完成",category:"类别",date:"日期",account:"账户",ref:"参考编号",
+ filterAll:"全部",filterIn:"收入",filterOut:"支出",searchPh:"搜索交易",noTx:"暂无交易",
+ demoInfo:"这是演示：数据均为示例，不会真正发送任何内容。"}
+};
+var LKEY="harascoin_lang",lang="pl";try{var sv=localStorage.getItem(LKEY);if(sv&&T[sv])lang=sv}catch(e){}
+var LOC={pl:"pl-PL",en:"en-IE",nl:"nl-NL",zh:"zh-CN"};function loc(){return LOC[lang]||"pl-PL"}
+function t(k){return (T[lang]&&T[lang][k])||T.pl[k]||k}
+
+/* ============ demo data ============ */
+var CAT={food:{c:"#E07B39",k:"cFood",i:"🍽"},shop:{c:"#8E6AD8",k:"cShop",i:"🛍"},transport:{c:"#3B8ED0",k:"cTransport",i:"🚆"},bills:{c:"#45566B",k:"cBills",i:"🧾"},fun:{c:"#D2554D",k:"cFun",i:"🎬"},income:{c:"#3FB37F",k:"cIncome",i:"↓"},transfer:{c:"#5D6B7E",k:"cTransfer",i:"↗"},exchange:{c:"#B08A3E",k:"cExchange",i:"⇄"},crypto:{c:"#F7931A",k:"cCrypto",i:"₿"},topup:{c:"#3FB37F",k:"cTopup",i:"+"}};
+var CONTACTS=[{n:"Anna K.",c:"#C0504D"},{n:"Marek W.",c:"#3B8ED0"},{n:"Ola N.",c:"#8E6AD8"},{n:"Piotr Z.",c:"#3FB37F"},{n:"Kasia L.",c:"#E07B39"},{n:"Tomek B.",c:"#45566B"}];
+var COINS={BTC:{n:"Bitcoin",c:"#F7931A"},ETH:{n:"Ethereum",c:"#627EEA"},SOL:{n:"Solana",c:"#14A38B"},USDC:{n:"USD Coin",c:"#2775CA"}};
+var BASE_PRICES={BTC:368500,ETH:12950,SOL:742,USDC:3.98};
+function daysAgo(d,h,m){var x=new Date();x.setDate(x.getDate()-d);x.setHours(h,m||0,0,0);return x.toISOString()}
+function seed(){return{
+  hide:false,acc:"PLN",
+  bal:{PLN:12480.55,EUR:1830.20},
+  crypto:{BTC:0.0421,ETH:0.85,SOL:6.2,USDC:250},
+  prices:JSON.parse(JSON.stringify(BASE_PRICES)),hist:{},
+  card:{frozen:false,online:true,contactless:true,limit:5000},
+  set:{bio:true,notif:true},
+  tx:[
+   {id:1,t:"Żabka",cat:"food",a:-18.47,cur:"PLN",at:daysAgo(0,8,12)},
+   {id:2,t:"Wynagrodzenie · Studio Nova",cat:"income",a:8200,cur:"PLN",at:daysAgo(0,7,2)},
+   {id:3,t:"Uber",cat:"transport",a:-26.90,cur:"PLN",at:daysAgo(1,22,41)},
+   {id:4,t:"Netflix",cat:"fun",a:-43.00,cur:"PLN",at:daysAgo(1,9,0)},
+   {id:5,t:"Biedronka",cat:"food",a:-164.32,cur:"PLN",at:daysAgo(2,18,25)},
+   {id:6,t:"Anna K.",cat:"transfer",a:-120,cur:"PLN",at:daysAgo(3,13,10),note:"Pizza 🍕"},
+   {id:7,t:"Zalando",cat:"shop",a:-289.99,cur:"PLN",at:daysAgo(4,20,5)},
+   {id:8,t:"PGE · prąd",cat:"bills",a:-212.40,cur:"PLN",at:daysAgo(5,10,30)},
+   {id:9,t:"Booking.com",cat:"fun",a:-186.00,cur:"EUR",at:daysAgo(6,21,15)},
+   {id:10,t:"PKP Intercity",cat:"transport",a:-89.00,cur:"PLN",at:daysAgo(7,7,45)},
+   {id:11,t:"Marek W.",cat:"income",a:250,cur:"PLN",at:daysAgo(8,16,0),note:"Bilety"},
+   {id:12,t:"Lidl",cat:"food",a:-97.15,cur:"PLN",at:daysAgo(9,17,20)},
+   {id:13,t:"Orange",cat:"bills",a:-65.00,cur:"PLN",at:daysAgo(11,9,0)},
+   {id:14,t:"IKEA",cat:"shop",a:-412.50,cur:"PLN",at:daysAgo(13,12,40)}]}}
+var S=seed();
+/* price history for sparklines */
+Object.keys(S.prices).forEach(function(k){var p=S.prices[k],h=[];for(var i=0;i<24;i++){p=p*(1+(Math.random()-.5)*(k==="USDC"?.001:.018));h.push(p)}S.hist[k]=h;S.prices[k]=h[h.length-1]});
+
+/* ============ helpers ============ */
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(v,cur,opt){opt=opt||{};var s=new Intl.NumberFormat(loc(),{style:"currency",currency:cur||"PLN",minimumFractionDigits:opt.d==null?2:opt.d,maximumFractionDigits:opt.d==null?2:opt.d}).format(Math.abs(v));
+  if(opt.sign)s=(v>0?"+":v<0?"−":"")+s;else if(v<0)s="−"+s;return opt.mask&&S.hide?"••••":s}
+function cryptoAmt(v,k){return (v<1?v.toFixed(4):v.toLocaleString(loc(),{maximumFractionDigits:3}))+" "+k}
+var EURPLN=4.268;
+function cryptoValue(){var s=0;Object.keys(S.crypto).forEach(function(k){s+=S.crypto[k]*S.prices[k]});return s}
+function totalPLN(){return S.bal.PLN+S.bal.EUR*EURPLN+cryptoValue()}
+function when(iso){var d=new Date(iso),n=new Date(),y=new Date();y.setDate(n.getDate()-1);var hm=d.toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"});
+  if(d.toDateString()===n.toDateString())return t("today")+", "+hm;if(d.toDateString()===y.toDateString())return t("yesterday")+", "+hm;
+  return d.toLocaleDateString(loc(),{day:"numeric",month:"short"})+", "+hm}
+function toast(m){var el=$("toast");el.textContent=m;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("on")},2300)}
+function ic(n){var P={send:'<path d="M5 12h14M13 6l6 6-6 6"/>',receive:'<path d="M19 12H5M11 6l-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',ex:'<path d="M7 7h13l-4-4M17 17H4l4 4"/>',code:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h2M12 10h4M8 14h4M14 14h2"/>',bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.4-1"/>',chev:'<path d="M9 6l6 6-6 6"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',snow:'<path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',wave:'<path d="M8 8a6 6 0 0 1 0 8M12 5a10 10 0 0 1 0 14M4 11a2 2 0 0 1 0 2"/>',ring:'<circle cx="12" cy="13" r="7"/><path d="M9 4h6l-1 2h-4z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',reset:'<path d="M4 4v6h6"/><path d="M5.5 15a7 7 0 1 0 1.6-7.4L4 10"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',lang:'<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-7 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/>'};
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||"")+"</svg>"}
+function catIcon(c){var k=CAT[c]||CAT.transfer;return '<span class="row-ic" style="background:'+k.c+'22;color:'+k.c+'">'+k.i+"</span>"}
+function txRow(x){return '<button class="row" data-tx="'+x.id+'">'+catIcon(x.cat)+'<span class="mid"><b>'+esc(x.t)+"</b><small>"+t((CAT[x.cat]||CAT.transfer).k)+" · "+when(x.at)+'</small></span><span class="amt'+(x.a>0?" plus":"")+'">'+money(x.a,x.cur,{sign:x.a>0,mask:1})+"</span></button>"}
+function spark(k){var h=S.hist[k],mn=Math.min.apply(0,h),mx=Math.max.apply(0,h),r=mx-mn||1;var pts=h.map(function(v,i){return (i/(h.length-1)*64).toFixed(1)+","+(26-(v-mn)/r*24).toFixed(1)}).join(" ");
+  var up=h[h.length-1]>=h[0];return '<svg class="spark" viewBox="0 0 64 28"><polyline points="'+pts+'" fill="none" stroke="'+(up?"#3FB37F":"#e5655d")+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
+function chg(k){var h=S.hist[k];return (h[h.length-1]/h[0]-1)*100}
+
+/* ============ screens ============ */
+function renderHome(){
+  var spent={},tot=0,now=new Date();S.tx.forEach(function(x){var d=new Date(x.at);if(x.a<0&&d.getMonth()===now.getMonth()&&["food","shop","transport","bills","fun"].indexOf(x.cat)>=0){var v=-x.a*(x.cur==="EUR"?EURPLN:1);spent[x.cat]=(spent[x.cat]||0)+v;tot+=v}});
+  var keys=Object.keys(spent).sort(function(a,b){return spent[b]-spent[a]}),acc=0;
+  var grad=keys.map(function(k){var s=acc/tot*360;acc+=spent[k];return CAT[k].c+" "+s.toFixed(1)+"deg "+(acc/tot*360).toFixed(1)+"deg"}).join(",");
+  $("s-home").innerHTML=
+   '<div class="top"><button class="avatar avatar-btn" data-tab="profile" aria-label="'+t("tProfile")+'">D</button><div style="flex:1"><small>'+t("hello")+' 👋</small><h1>'+t("user")+'</h1></div><button class="icon-btn" data-act="notif" aria-label="Powiadomienia">'+ic("bell")+"</button></div>"+
+   '<div class="hero"><div class="label"><span>'+t("total")+'</span><button class="eye" data-act="hide">'+ic(S.hide?"eye":"eyeoff").replace('aria-hidden="true"','style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8"')+(S.hide?t("show"):t("hide"))+"</button></div>"+
+   '<div class="big num">'+money(totalPLN(),"PLN",{mask:1})+'</div><div class="sub">'+t("cryptoIncl")+" "+money(cryptoValue(),"PLN",{mask:1})+"</div>"+
+   '<div class="accounts"><button class="acc'+(S.acc==="PLN"?" sel":"")+'" data-acc="PLN"><span><i class="flag">PL</i>PLN</span><b class="num">'+money(S.bal.PLN,"PLN",{mask:1})+'</b></button><button class="acc'+(S.acc==="EUR"?" sel":"")+'" data-acc="EUR"><span><i class="flag">EU</i>EUR</span><b class="num">'+money(S.bal.EUR,"EUR",{mask:1})+"</b></button></div></div>"+
+   '<div class="qas"><button class="qa primary" data-act="send"><i>'+ic("send")+"</i>"+t("qSend")+'</button><button class="qa" data-act="receive"><i>'+ic("receive")+"</i>"+t("qReceive")+'</button><button class="qa" data-act="exchange"><i>'+ic("ex")+"</i>"+t("qExchange")+'</button><button class="qa" data-act="code"><i>'+ic("code")+"</i>"+t("qCode")+"</button></div>"+
+   '<h2>'+t("recent")+'<button data-act="history">'+t("all")+'</button></h2><div class="card-box">'+S.tx.slice(0,5).map(txRow).join("")+"</div>"+
+   '<h2>'+t("month")+'</h2><div class="card-box ins"><div class="donut" style="background:conic-gradient('+(grad||"var(--line) 0 360deg")+')"><span class="num">'+money(tot,"PLN",{d:0,mask:1})+'</span></div><div class="legend">'+keys.map(function(k){return'<div><span><i style="background:'+CAT[k].c+'"></i>'+t(CAT[k].k)+'</span><b class="num">'+money(spent[k],"PLN",{d:0,mask:1})+"</b></div>"}).join("")+"</div></div>"+
+   '<p class="note">'+t("demoInfo")+"</p>"}
+function renderPay(){
+  function item(act,icn,title,sub){return'<button class="row" data-act="'+act+'"><span class="row-ic">'+ic(icn)+'</span><span class="mid"><b>'+title+"</b><small>"+sub+'</small></span><span style="color:var(--muted)">'+ic("chev").replace('aria-hidden="true"','style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"')+"</span></button>"}
+  $("s-pay").innerHTML='<div class="top"><div style="flex:1"><h1>'+t("payTitle")+"</h1><small>"+t("payLead")+"</small></div></div>"+
+   '<h2 style="margin-top:6px">'+t("contacts")+'</h2><div class="contacts">'+CONTACTS.map(function(c,i){return'<button class="contact" data-contact="'+i+'"><i style="background:'+c.c+'">'+c.n[0]+"</i>"+esc(c.n)+"</button>"}).join("")+"</div>"+
+   '<h2>'+t("newTransfer")+'</h2><div class="card-box">'+item("send","send",t("toIban"),"SEPA · Express Elixir")+item("code","code",t("payCode"),t("payCodeSub"))+item("exchange","ex",t("exchange"),t("exchangeSub"))+item("receive","receive",t("receive"),t("receiveSub"))+item("topup","plus",t("topup"),t("topupSub"))+"</div>"}
+function renderCard(){var c=S.card,spent=S.tx.filter(function(x){return x.a<0&&["food","shop","transport","bills","fun"].indexOf(x.cat)>=0}).reduce(function(s,x){return s-x.a*(x.cur==="EUR"?EURPLN:1)},0);
+  function tg(key,icn,title,sub){return'<button class="row" data-toggle="'+key+'"><span class="row-ic">'+ic(icn)+'</span><span class="mid"><b>'+title+"</b>"+(sub?"<small>"+sub+"</small>":"")+'</span><span class="toggle'+((key==="frozen"?c.frozen:c[key])?" on":"")+'"></span></button>'}
+  $("s-card").innerHTML='<div class="top"><div style="flex:1"><h1>'+t("cardTitle")+"</h1><small>"+t("cardVirtual")+" · •••• 4821</small></div></div>"+
+   '<div class="bank-card'+(c.frozen?" frozen":"")+'" id="bankCard" role="button" aria-label="'+t("tapFlip")+'"><div class="logo"><img src="data:image/webp;base64,UklGRmgGAABXRUJQVlA4IFwGAADwHACdASpwAHAAPmEwk0akIyGhJzRp4IAMCWYA1W/yULNQHy+7Rm5t4ej3zAOdJ5mv2U9WT0degB/Rv8h1qPoAfqr6bPsZfuD+5PtM1kRro4N7F5ZUNZkUq/J5Dvl/uO/BXAmj2UwT0AHylzGiiYi1tc70Ym5DE8MgkmmetuAwa4z5SAwp6n5GRaRD9uih8sp9vpPQ94+ykxdUq728aMkKEjTdmoE0zH/Nm+pXdqUItf15Rc9j4ofCQ5E3oxVpM8fq29wgVZv237vsrnbEY/wge5nFOgdcxSV5VdIVCbwlmGdi0Ws8vLYPzN5FDR+gAwAA/v3oO6bGUpKYrWrNvUROKvwjPC/wFZFYLhxygJJXN9Q3zs6SPd/CVP/7o9V97gmOctnM75JDZxXpeYzjr7jV4EIedK8hqcY6y5N5a8PkaYD2c+4ZeWkMWwHLpfbztKZ42kFy6eHKvKAflJrd+PG6EdfGscuMh9VNyKGOcvht1cLHuHHaQtuYETI0FYVzaxRiJAQFswV7vDU5qpnh5qPPzOmMVGtYC5B99tV2OUoA7kHiG8Al02QqRUDRpckhdbNUb3zKHQ/UbdjEMQ5RxdAHxR3hv6WDWPCgxqDfPWs6HsmPhd9q+ZLh1ATo3ZC/fhYMB1kCm6kL9RptuIiLXzr/CY2aQ+4TKRnIAYASZzMVCwqFsOb2saSHICFDVioZsZzGxrmdNxWZG0TxFUCtKP62VU8VtNltJ+o4zbY748Wddc0IamaKKuSiZUWBchCxHvCw6YOjvRrOSuxMs+qt1kNjOvmU5b4ZtO9QytdRZZaT89Dx+pI/yMovV3iCSgLya3XRuVPb2BzfBcJDR4V05R6brDDMI9YO/NbOWd6UDd1qZH6Ytezm/mbtGInfaMm8G4ndgtwKxPPQHjxtH/WKCU7H0SA1lmesf1z/qWZC1INyzkDf3ZIi1tSg27QvbMKpZE+hCjLOR8ikN+nA8ZHECfyglifHfvsvs96Z2J9G3dW19UeOg2Tae/5yh83B79mGrE57d1P3xTDK8bLFrvGGLQPoQIcx24vJBRnHw1Sm+lzEW/nvM/Pjx+KQzVvoj4eyY+p4jX4Pbktz1UOf6DxmVUQMobBpcnfnoYzNOgxSPQV9fOqfAGHtW6794f/OwO0fkl2YC6nJOehfDpyYQYQZi9+eKtj7hkqH96H/EZMiJliCBQTizRSnKS9AL8gBZZV5FrWuW/vaTg6TnN0fDk7uHXA/3IHwk5LiWCD6yLF9Jw0sUJxsO8iCqZF5/GT+Y9CvhtQy4R8456r2WXhiztthkz1CRtOpOz4Owyojhf1LZCg5PayBcq2lFKhfvyhi++/4E0BRG2k7zEXJOYoPzRqrwB+dpkLrjaSuUnu7SgNT3TdWRWTdl0vXJcow6UH49/Vw6qDs2mVyxhmUC+7nea8GgFkEP/zhKC30lOLZADOzjRm097FQYY3QKrBJXVQGv7/8Z5E9mQ7iKqJqD12CzH/QYvzawCMfCbX2vBvPVM0ZiXxf6U1RaEtyE51zQ1Wh+yTAXAsmhtqtFa17QnrSuL0KJcNWkjgiYf/Szfq8di0L23f5/ybqeaEMeV+mdK4DgFEDRy5cU+6y755ia4BMjQPvfQXiDznJCtd8kHKcN2dDkfWjAicEKLMPH25T2JMMtVpmFdVgU2OYt6c3bdIKO7ReZFk5ab4r8N/S7jHcnj/CnPP7axDxzk2S/qLgYknTfd8IE5DS128v+4kiZZekyn6IoAm7iCOMsIJ+9hiCe5NCqGDX4GSP7qWuiRJEy98KLHjIpc3inuHgpnvrqh5D30qUOAQOWuH4aIWeaGsRkvMu7BbxxYCeavoqVOc6TNyDPw1YzNxYnVYQDearNHS89pNbKs8WK107kMbQOtcved/iAX/a+ScV/1nvA3b9Kgah0cT0Ipmnr8YiAk9nLBNI5/0bJG7sXnETHUKO7J8PFc1dxNqcXo71iuSCGdGCUVy8HwDJu4sv+w+iWb+YJ4TJOvc6QnF6M80fsy/6IPPcvvSswlRT69pRwBui07jKfhwodtmNABkVabL4wO9xOn3dzczOb6EwThO85w8kq9DBzvGTf8x2DgAhQgCOeOhKoN8rRd8D+ZM+UgMk8qcAyplGFbqeDPyykVkBzbDh/ovRt5SCe15X2k4N4Uhe+KAA6AAAAA==" alt="">HarasCoin</div><span class="frozen-tag">'+t("frozen")+'</span><div class="chipi"></div><div class="pan" id="pan">•••• •••• •••• 4821</div><div class="bot"><span>'+t("cardHolder")+"<br>12/29</span><span class=\"net\">VISA</span></div></div>"+
+   '<p class="note" style="text-align:center">'+t("tapFlip")+"</p>"+
+   '<h2>'+t("cardSpent")+'</h2><div class="card-box" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="num" style="font-size:22px">'+money(spent,"PLN",{d:0,mask:1})+'</b><span style="color:var(--muted);font-size:13px">/ '+money(c.limit,"PLN",{d:0})+'</span></div><div class="timer" style="margin-top:10px"><i style="width:'+Math.min(100,spent/c.limit*100).toFixed(1)+'%"></i></div>'+
+   '<label class="field" style="margin-bottom:0"><span>'+t("limit")+': <b id="limV">'+money(c.limit,"PLN",{d:0})+'</b></span><input type="range" min="500" max="20000" step="500" value="'+c.limit+'" id="limit"></label></div>'+
+   '<h2></h2><div class="card-box">'+tg("frozen","snow",t("freeze"),t("freezeSub"))+tg("online","globe",t("online"))+tg("contactless","wave",t("contactless"))+'<button class="row" data-act="carddata"><span class="row-ic">'+ic("eye")+'</span><span class="mid"><b>'+t("showData")+'</b></span></button></div>'+
+   '<h2></h2><div class="card-box"><button class="row" data-act="order"><span class="row-ic">'+ic("ring")+'</span><span class="mid"><b>'+t("order")+"</b><small>"+t("orderSub")+'</small></span><span class="pill">'+t("soon")+"</span></button></div>"}
+function renderCrypto(){var v=cryptoValue();
+  $("s-crypto").innerHTML='<div class="top"><div style="flex:1"><h1>'+t("crTitle")+"</h1><small>"+t("crPrices")+"</small></div></div>"+
+   '<div class="hero"><div class="label"><span>'+t("crValue")+'</span></div><div class="big num" id="crTotal">'+money(v,"PLN",{mask:1})+'</div><div class="qas" style="grid-template-columns:1fr 1fr;margin:14px 0 0"><button class="btn" style="margin:0" data-trade="buy">'+t("buy")+'</button><button class="btn ghost" style="margin:0" data-trade="sell">'+t("sell")+"</button></div></div>"+
+   '<h2>'+t("holdings")+'</h2><div class="card-box" id="coinList">'+coinRows()+"</div>"+
+   '<div class="har"><h3>'+t("harT")+' <span class="pill">'+t("soon")+"</span></h3><p>"+t("harP")+'</p><dl class="kv"><dt>'+t("harSupply")+"</dt><dd>"+t("harSupplyV")+"</dd><dt>"+t("harWp")+"</dt><dd>"+t("harWpV")+"</dd><dt>"+t("harSale")+"</dt><dd>"+t("harSaleV")+'</dd></dl><a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="https://harascoin.io/#web3" target="_blank" rel="noopener">'+t("harMore")+"</a></div>"}
+function coinRows(){return Object.keys(COINS).map(function(k){var q=S.crypto[k]||0,p=S.prices[k],c=chg(k);
+  return'<button class="row" data-trade="buy" data-coin="'+k+'"><span class="coin" style="background:'+COINS[k].c+'">'+k.slice(0,3)+'</span><span class="mid"><b>'+COINS[k].n+"</b><small>"+cryptoAmt(q,k)+"</small></span>"+spark(k)+'<span class="amt">'+money(q*p,"PLN",{mask:1})+'<small class="'+(c>=0?"up":"down")+'">'+(c>=0?"▲ ":"▼ ")+Math.abs(c).toFixed(2)+"%</small></span></button>"}).join("")}
+function renderProfile(){
+  function tg(key,icn,title){return'<button class="row" data-set="'+key+'"><span class="row-ic">'+ic(icn)+'</span><span class="mid"><b>'+title+'</b></span><span class="toggle'+(S.set[key]?" on":"")+'"></span></button>'}
+  $("s-profile").innerHTML='<div class="top"><div class="avatar" style="width:54px;height:54px;font-size:20px">D</div><div style="flex:1"><h1>'+t("user")+'</h1><small>demo@harascoin.io</small></div></div>'+
+   '<h2>'+t("lang")+'</h2><div class="seg" role="radiogroup">'+[["pl","PL"],["en","EN"],["nl","NL"],["zh","中文"]].map(function(x){return'<button role="radio" aria-checked="'+(lang===x[0])+'" data-lang="'+x[0]+'" class="'+(lang===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("")+'</div>'+
+   '<h2>'+t("security")+'</h2><div class="card-box">'+tg("bio","shield",t("biometric"))+tg("notif","bell",t("notif"))+"</div>"+
+   '<h2>'+t("about")+'</h2><div class="card-box" style="padding:14px;color:var(--muted);font-size:13.5px">'+t("aboutP")+'</div>'+
+   '<h2></h2><div class="card-box"><a class="row" style="text-decoration:none;color:inherit" href="https://harascoin.io" target="_blank" rel="noopener"><span class="row-ic">'+ic("link")+'</span><span class="mid"><b>'+t("site")+'</b></span></a><button class="row" data-act="reset"><span class="row-ic">'+ic("reset")+'</span><span class="mid"><b>'+t("reset")+"</b></span></button></div>"+
+   '<p class="note" style="text-align:center">'+t("version")+" 0.1 · © 2026 HarasCoin</p>"}
+var JURL="https://juliaai.io/embed/julia?agent=MARKETS&lang=";
+function onHarasCoin(){return /(^|\.)harascoin\.io$/.test(location.hostname)}
+function renderJulia(){var el=$("jlBody");
+  if(onHarasCoin()){var f=el.querySelector("iframe");el.classList.add("live");
+    if(!f||f.getAttribute("data-lang")!==lang){el.innerHTML='<iframe title="Julia AI" data-lang="'+lang+'" src="'+JURL+lang+'" allow="microphone; clipboard-write"></iframe>'}return}
+  var C=[["01","jC1","jC1s"],["02","jC2","jC2s"],["03","jC3","jC3s"],["04","jC4","jC4s"],["05","jC5","jC5s"],["06","jC6","jC6s"]];
+  el.innerHTML='<div class="jhero"><h3>'+t("jTitle")+'</h3><p>'+t("jHero")+'</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+JURL+lang+'" target="_blank" rel="noopener">'+t("jOpen")+'</a></div>'+
+   '<h2>'+t("jCan")+'</h2><div class="card-box"><ul class="jlist">'+C.map(function(c){return'<li><i>'+c[0]+'</i><span><b>'+t(c[1])+'</b><small>'+t(c[2])+'</small></span></li>'}).join("")+'</ul></div>'+
+   '<div class="jdisc">'+t("jDisc")+'</div><p class="note">'+t("jNote")+'</p>'}
+function openJulia(){hideTeaser(true);$("jlPanel").hidden=false;$("jlLaunch").hidden=true;renderJulia();setTimeout(function(){$("jlClose").focus()},50)}
+function closeJulia(){$("jlPanel").hidden=true;$("jlLaunch").hidden=false;$("jlLaunch").focus()}
+function hideTeaser(forever){$("jlTeaser").hidden=true;if(forever)try{sessionStorage.setItem("hc-jl-teased","1")}catch(e){}}
+function showTeaser(){var seen=false;try{seen=sessionStorage.getItem("hc-jl-teased")==="1"}catch(e){}if(seen||!$("jlPanel").hidden)return;$("jlTeaserT").textContent=t("jTeaser");$("jlTeaser").hidden=false}
+var TAB="home";
+function render(){({home:renderHome,pay:renderPay,card:renderCard,crypto:renderCrypto,profile:renderProfile})[TAB]();i18nStatic();$("jlLaunch").setAttribute("aria-label",t("jAria"));if(!$("jlTeaser").hidden)$("jlTeaserT").textContent=t("jTeaser");if(!$("jlPanel").hidden)renderJulia()}
+function i18nStatic(){document.documentElement.lang=lang==="zh"?"zh-CN":lang;[].forEach.call(document.querySelectorAll("[data-t]"),function(el){el.textContent=t(el.getAttribute("data-t"))});
+  [].forEach.call(document.querySelectorAll("#welcome .lang-sw button"),function(b){b.classList.toggle("on",b.getAttribute("data-lang")===lang)})}
+function go(tab){TAB=tab;[].forEach.call(document.querySelectorAll(".screen"),function(s){s.classList.toggle("on",s.id==="s-"+tab)});
+  [].forEach.call(document.querySelectorAll(".tab"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===tab)});$("main").scrollTop=0;render()}
+
+/* ============ sheet ============ */
+var onClose=null;
+function openSheet(html,close){$("sheetBody").innerHTML=html;$("sheet").scrollTop=0;$("sheet").classList.add("on");$("scrim").classList.add("on");onClose=close||null}
+function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(onClose){var f=onClose;onClose=null;f()}render()}
+$("scrim").addEventListener("click",closeSheet);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("sheet").classList.contains("on"))closeSheet()});
+function successHtml(title,lead){return'<div class="success"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h3>'+title+'</h3><p class="lead">'+lead+'</p></div><button class="btn" data-close>'+t("done")+"</button>"}
+function bioThen(fn){$("sheetBody").innerHTML='<div class="bio"><div class="ring"></div><p class="lead">'+t("bio")+"</p></div>";setTimeout(fn,S.set.bio?1100:300)}
+function addTx(x){x.id=Date.now()+Math.random();x.at=new Date().toISOString();S.tx.unshift(x)}
+
+/* keypad amount entry, shared */
+function keypad(state,onChange){return'<div class="keypad">'+["1","2","3","4","5","6","7","8","9",",","0","⌫"].map(function(k){return'<button data-key="'+k+'">'+k+"</button>"}).join("")+"</div>"}
+function keyIn(state,k){var s=state.s;if(k==="⌫")s=s.slice(0,-1);else if(k===","){if(s.indexOf(",")<0)s=(s||"0")+","}else{if(/,\d\d$/.test(s))return;if(s==="0")s="";if(s.replace(",","").length>=8)return;s+=k}state.s=s;return parseFloat((s||"0").replace(",","."))||0}
+
+/* send flow */
+function flowSend(contact){var st={to:contact!=null?CONTACTS[contact].n:"",iban:"",s:"",cur:S.acc,title:t("titleDef")};
+  function step1(){openSheet('<h3>'+t("sendTo")+'</h3><p class="lead">'+t("demoInfo")+'</p><div class="contacts">'+CONTACTS.map(function(c,i){return'<button class="contact" data-pick="'+i+'"><i style="background:'+c.c+'">'+c.n[0]+"</i>"+esc(c.n)+"</button>"}).join("")+'</div>'+
+    '<label class="field"><span>'+t("name")+'</span><input id="fName" autocomplete="off" maxlength="40"></label><label class="field"><span>'+t("iban")+'</span><input id="fIban" inputmode="numeric" autocomplete="off" placeholder="PL00 0000 0000 0000 0000 0000 0000" maxlength="34"></label><button class="btn" id="s1n" disabled>'+t("next")+"</button>");
+    var n=$("fName"),ib=$("fIban"),b=$("s1n");function chk(){b.disabled=!(n.value.trim().length>1&&ib.value.replace(/\s/g,"").length>=10)}n.oninput=chk;ib.oninput=function(){ib.value=ib.value.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/(.{4})/g,"$1 ").trim();chk()};
+    b.onclick=function(){st.to=n.value.trim();st.iban=ib.value;step2()};
+    [].forEach.call(document.querySelectorAll("[data-pick]"),function(x){x.onclick=function(){st.to=CONTACTS[+x.getAttribute("data-pick")].n;st.iban="";step2()}})}
+  function step2(){var amt=parseFloat((st.s||"0").replace(",","."))||0;
+    $("sheetBody").innerHTML='<h3>'+esc(st.to)+'</h3><p class="lead">'+(st.iban?esc(st.iban):"HarasCoin · "+t("instant"))+'</p><div class="seg">'+["PLN","EUR"].map(function(c){return'<button data-cur="'+c+'" class="'+(st.cur===c?"on":"")+'">'+c+"</button>"}).join("")+'</div><div class="amount-display num" id="amt">'+(st.s||"0")+"<small>"+st.cur+'</small></div><div class="amount-hint" id="hint"></div>'+keypad()+'<label class="field"><span>'+t("title")+'</span><input id="fTitle" maxlength="60" value="'+esc(st.title)+'"></label><button class="btn" id="s2n" disabled>'+t("next")+"</button>";
+    function upd(){var a=parseFloat((st.s||"0").replace(",","."))||0,h=$("hint"),ok=a>0&&a<=S.bal[st.cur];$("amt").innerHTML=(st.s||"0")+"<small>"+st.cur+"</small>";h.className="amount-hint"+(a>S.bal[st.cur]?" err":"");h.textContent=a>S.bal[st.cur]?t("tooMuch"):t("available")+": "+money(S.bal[st.cur],st.cur);$("s2n").disabled=!ok;return a}
+    upd();[].forEach.call(document.querySelectorAll("[data-key]"),function(k){k.onclick=function(){keyIn(st,k.getAttribute("data-key"));upd()}});
+    [].forEach.call(document.querySelectorAll("[data-cur]"),function(c){c.onclick=function(){st.cur=c.getAttribute("data-cur");step2()}});
+    $("s2n").onclick=function(){st.title=$("fTitle").value.trim()||t("titleDef");step3(upd())}}
+  function step3(a){$("sheetBody").innerHTML='<h3>'+t("confirmPay")+'</h3><div class="amount-display num">'+money(a,st.cur)+'</div><div class="summary"><div><span>'+t("recipient")+"</span><b>"+esc(st.to)+"</b></div>"+(st.iban?"<div><span>IBAN</span><b style=\"font-family:var(--mono);font-size:12px\">"+esc(st.iban)+"</b></div>":"")+"<div><span>"+t("title")+"</span><b>"+esc(st.title)+"</b></div><div><span>"+t("from")+"</span><b>"+st.cur+"</b></div><div><span>"+t("fee")+"</span><b>"+money(0,st.cur)+"</b></div><div><span>"+t("arrives")+"</span><b>"+t("instant")+'</b></div></div><button class="btn" id="s3n">'+t("confirm")+'</button><button class="btn ghost" data-close>'+t("cancel")+"</button>";
+    $("s3n").onclick=function(){bioThen(function(){S.bal[st.cur]=+(S.bal[st.cur]-a).toFixed(2);addTx({t:st.to,cat:"transfer",a:-a,cur:st.cur,note:st.title});$("sheetBody").innerHTML=successHtml(t("sent"),money(a,st.cur)+" → "+esc(st.to)+". "+t("sentLead"))})}}
+  if(st.to){openSheet("");step2()}else step1()}
+
+/* payment code */
+function flowCode(){var left=120,code="";function gen(){code=String(Math.floor(100000+Math.random()*900000));left=120}gen();
+  openSheet('<h3>'+t("payCode")+'</h3><p class="lead">'+t("codeLead")+'</p><div class="code" id="code"></div><div class="timer"><i id="tbar" style="width:100%"></i></div><p class="amount-hint" id="tleft"></p><button class="btn ghost" id="newc">'+t("codeNew")+'</button><p class="note">'+t("demoInfo")+"</p>",function(){clearInterval(iv)});
+  function draw(){$("code").textContent=code.slice(0,3)+" "+code.slice(3);$("tbar").style.width=(left/120*100)+"%";$("tleft").textContent=t("codeExp")+" "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
+  draw();var iv=setInterval(function(){left--;if(left<=0)gen();if($("code"))draw();else clearInterval(iv)},1000);$("newc").onclick=function(){gen();draw()}}
+
+/* exchange */
+function flowExchange(){var st={from:"PLN",s:""};
+  function draw(){var to=st.from==="PLN"?"EUR":"PLN",a=parseFloat((st.s||"0").replace(",","."))||0,r=st.from==="PLN"?1/EURPLN:EURPLN,got=+(a*r).toFixed(2);
+    $("sheetBody").innerHTML='<h3>'+t("exchange")+'</h3><p class="lead">'+t("rate")+": 1 EUR = "+EURPLN.toLocaleString(loc(),{minimumFractionDigits:4})+' PLN</p><div class="seg"><button data-from="PLN" class="'+(st.from==="PLN"?"on":"")+'">PLN → EUR</button><button data-from="EUR" class="'+(st.from==="EUR"?"on":"")+'">EUR → PLN</button></div><div class="amount-hint">'+t("exFrom")+'</div><div class="amount-display num">'+(st.s||"0")+"<small>"+st.from+'</small></div><div class="amount-hint'+(a>S.bal[st.from]?" err":"")+'">'+(a>S.bal[st.from]?t("tooMuch"):t("exTo")+": <b>"+money(got,to)+"</b>")+"</div>"+keypad()+'<button class="btn" id="exn"'+(a>0&&a<=S.bal[st.from]?"":" disabled")+">"+t("qExchange")+"</button>";
+    [].forEach.call(document.querySelectorAll("[data-key]"),function(k){k.onclick=function(){keyIn(st,k.getAttribute("data-key"));draw()}});
+    [].forEach.call(document.querySelectorAll("[data-from]"),function(b){b.onclick=function(){st.from=b.getAttribute("data-from");st.s="";draw()}});
+    $("exn").onclick=function(){bioThen(function(){S.bal[st.from]=+(S.bal[st.from]-a).toFixed(2);S.bal[to]=+(S.bal[to]+got).toFixed(2);addTx({t:st.from+" → "+to,cat:"exchange",a:-a,cur:st.from});$("sheetBody").innerHTML=successHtml(t("exDone"),money(a,st.from)+" → "+money(got,to))})}}
+  openSheet("");draw()}
+
+/* receive */
+function fakeQR(){var n=25,seed=7,cells="";function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+  function finder(x,y){return'<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="#000"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="#000"/>'}
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(rnd()>.52)cells+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>'}
+  return'<svg class="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"><g fill="#000">'+cells+"</g>"+finder(0,0)+finder(18,0)+finder(0,18)+"</svg>"}
+function flowReceive(){var iban=S.acc==="PLN"?"PL00 1234 5678 0000 0000 0000 4821":"LT00 1234 5000 0000 4821";
+  openSheet('<h3>'+t("receive")+' · '+S.acc+'</h3><p class="lead">'+t("recLead")+"</p>"+fakeQR()+'<div class="summary"><div><span>'+t("holder")+"</span><b>"+t("user")+'</b></div><div><span>IBAN</span><b style="font-family:var(--mono);font-size:12px">'+iban+'</b></div><div><span>BIC</span><b style="font-family:var(--mono)">DEMOXXXX</b></div></div><p class="note">⚠ '+t("demoIban")+'</p><button class="btn" id="cp">'+t("copy")+"</button>");
+  $("cp").onclick=function(){try{var p=navigator.clipboard&&navigator.clipboard.writeText(t("user")+" · "+iban+" · DEMO");if(p&&p.catch)p.catch(function(){})}catch(e){}toast(t("copied"))}}
+
+/* top up */
+function flowTopup(){openSheet('<h3>'+t("topup")+'</h3><p class="lead">'+t("topLead")+'</p><div class="qas" style="grid-template-columns:repeat(3,1fr)">'+[100,250,500].map(function(v){return'<button class="btn ghost" style="margin:0" data-top="'+v+'">'+money(v,"PLN",{d:0})+"</button>"}).join("")+"</div>");
+  [].forEach.call(document.querySelectorAll("[data-top]"),function(b){b.onclick=function(){var v=+b.getAttribute("data-top");bioThen(function(){S.bal.PLN=+(S.bal.PLN+v).toFixed(2);addTx({t:"Visa •••• 0000",cat:"topup",a:v,cur:"PLN"});$("sheetBody").innerHTML=successHtml(t("topDone"),"+"+money(v,"PLN"))})}})}
+
+/* history */
+function flowHistory(){var st={f:"all",q:""};
+  openSheet('<h3>'+t("recent")+'</h3><input class="search" id="hq" placeholder="'+t("searchPh")+'"><div class="chips">'+[["all","filterAll"],["in","filterIn"],["out","filterOut"]].map(function(c){return'<button class="chip'+(c[0]==="all"?" on":"")+'" data-f="'+c[0]+'">'+t(c[1])+"</button>"}).join("")+'</div><div class="card-box" id="hl"></div>');
+  function draw(){var q=st.q.toLowerCase(),l=S.tx.filter(function(x){return(st.f==="all"||(st.f==="in"?x.a>0:x.a<0))&&(!q||x.t.toLowerCase().indexOf(q)>=0||t(CAT[x.cat].k).toLowerCase().indexOf(q)>=0)});
+    $("hl").innerHTML=l.length?l.map(txRow).join(""):'<div class="empty">'+t("noTx")+"</div>"}
+  draw();$("hq").oninput=function(){st.q=this.value;draw()};
+  [].forEach.call(document.querySelectorAll("[data-f]"),function(c){c.onclick=function(){st.f=c.getAttribute("data-f");[].forEach.call(document.querySelectorAll("[data-f]"),function(x){x.classList.toggle("on",x===c)});draw()}})}
+function flowTx(id){var x=S.tx.filter(function(y){return String(y.id)===String(id)})[0];if(!x)return;
+  openSheet('<div style="text-align:center;padding-top:6px">'+catIcon(x.cat).replace('class="row-ic"','class="row-ic" style="width:60px;height:60px;margin:0 auto 10px;font-size:24px;border-radius:18px;background:'+(CAT[x.cat]||CAT.transfer).c+'22;color:'+(CAT[x.cat]||CAT.transfer).c+'"')+'<h3>'+esc(x.t)+'</h3><div class="amount-display num'+(x.a>0?" plus":"")+'">'+money(x.a,x.cur,{sign:x.a>0})+'</div></div><div class="summary"><div><span>'+t("status")+'</span><b style="color:var(--ok)">✓ '+t("completed")+"</b></div><div><span>"+t("category")+"</span><b>"+t((CAT[x.cat]||CAT.transfer).k)+"</b></div><div><span>"+t("date")+"</span><b>"+new Date(x.at).toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"})+"</b></div><div><span>"+t("account")+"</span><b>"+x.cur+"</b></div>"+(x.note?"<div><span>"+t("title")+"</span><b>"+esc(x.note)+"</b></div>":"")+"<div><span>"+t("ref")+'</span><b style="font-family:var(--mono);font-size:12px">HC-'+String(Math.abs(Math.round(x.id*1e3))).slice(-8)+'</b></div></div><button class="btn ghost" data-close>'+t("done")+"</button>")}
+
+/* crypto trade */
+function flowTrade(side,coin){var st={side:side,coin:coin||"BTC",s:""};
+  function draw(){var p=S.prices[st.coin],a=parseFloat((st.s||"0").replace(",","."))||0,qty=a/p,own=S.crypto[st.coin]||0,max=side==="buy"?S.bal.PLN:own*p,ok=a>0&&a<=max+1e-9;
+    $("sheetBody").innerHTML='<h3>'+(side==="buy"?t("buyT"):t("sellT"))+" "+COINS[st.coin].n+'</h3><p class="lead">1 '+st.coin+" = "+money(p,"PLN")+" · "+(side==="buy"?t("payWith"):t("receiveTo"))+'</p><div class="chips">'+Object.keys(COINS).map(function(k){return'<button class="chip'+(k===st.coin?" on":"")+'" data-coin2="'+k+'">'+k+"</button>"}).join("")+'</div><div class="amount-display num">'+(st.s||"0")+'<small>PLN</small></div><div class="amount-hint'+(a>max+1e-9?" err":"")+'">'+(a>max+1e-9?t("notEnough"):(side==="buy"?t("youGet")+": <b>"+cryptoAmt(qty,st.coin)+"</b>":t("available")+": "+cryptoAmt(own,st.coin)))+"</div>"+keypad()+'<button class="btn" id="trn"'+(ok?"":" disabled")+">"+(side==="buy"?t("buyT"):t("sellT"))+'</button><p class="note">'+t("demoInfo")+"</p>";
+    [].forEach.call(document.querySelectorAll("[data-key]"),function(k){k.onclick=function(){keyIn(st,k.getAttribute("data-key"));draw()}});
+    [].forEach.call(document.querySelectorAll("[data-coin2]"),function(c){c.onclick=function(){st.coin=c.getAttribute("data-coin2");draw()}});
+    $("trn").onclick=function(){bioThen(function(){if(side==="buy"){S.bal.PLN=+(S.bal.PLN-a).toFixed(2);S.crypto[st.coin]=(S.crypto[st.coin]||0)+qty;addTx({t:t("buyT")+" "+st.coin,cat:"crypto",a:-a,cur:"PLN"})}
+      else{S.bal.PLN=+(S.bal.PLN+a).toFixed(2);S.crypto[st.coin]=Math.max(0,own-qty);addTx({t:t("sellT")+" "+st.coin,cat:"crypto",a:a,cur:"PLN"})}
+      $("sheetBody").innerHTML=successHtml(side==="buy"?t("bought"):t("soldT"),cryptoAmt(qty,st.coin)+" · "+money(a,"PLN"))})}}
+  openSheet("");draw()}
+
+/* ============ events ============ */
+document.addEventListener("click",function(e){var el=e.target.closest("[data-act],[data-tab],[data-acc],[data-tx],[data-contact],[data-toggle],[data-set],[data-lang],[data-trade],[data-close]");if(!el)return;
+  if(el.hasAttribute("data-close")){closeSheet();return}
+  if(el.hasAttribute("data-tab")){go(el.getAttribute("data-tab"));return}
+  if(el.hasAttribute("data-lang")){lang=el.getAttribute("data-lang");try{localStorage.setItem(LKEY,lang)}catch(x){}render();return}
+  if(el.hasAttribute("data-acc")){S.acc=el.getAttribute("data-acc");render();return}
+  if(el.hasAttribute("data-tx")){flowTx(el.getAttribute("data-tx"));return}
+  if(el.hasAttribute("data-contact")){flowSend(+el.getAttribute("data-contact"));return}
+  if(el.hasAttribute("data-trade")){flowTrade(el.getAttribute("data-trade"),el.getAttribute("data-coin"));return}
+  if(el.hasAttribute("data-toggle")){var k=el.getAttribute("data-toggle");S.card[k]=!S.card[k];if(k==="frozen")toast(S.card.frozen?t("frozenT"):t("unfrozenT"));render();return}
+  if(el.hasAttribute("data-set")){var s=el.getAttribute("data-set");S.set[s]=!S.set[s];render();return}
+  var a=el.getAttribute("data-act");if(ACTS[a])ACTS[a]()});
+var ACTS={send:function(){flowSend()},receive:flowReceive,exchange:flowExchange,code:flowCode,topup:flowTopup,history:flowHistory,
+  hide:function(){S.hide=!S.hide;render()},notif:function(){toast(t("demoInfo"))},carddata:function(){toast(t("showDataT"))},order:function(){toast(t("orderT"))},
+  reset:function(){S=seed();Object.keys(S.prices).forEach(function(k){var p=BASE_PRICES[k],h=[];for(var i=0;i<24;i++){p=p*(1+(Math.random()-.5)*(k==="USDC"?.001:.018));h.push(p)}S.hist[k]=h;S.prices[k]=p});toast(t("resetT"));render()}};
+document.addEventListener("input",function(e){if(e.target.id==="limit"){S.card.limit=+e.target.value;var v=$("limV");if(v)v.textContent=money(S.card.limit,"PLN",{d:0})}});
+document.addEventListener("change",function(e){if(e.target.id==="limit")render()});
+/* card flip */
+document.addEventListener("click",function(e){var c=e.target.closest("#bankCard");if(!c)return;var p=$("pan");c.style.transform="rotateY(180deg)";setTimeout(function(){p.textContent=p.textContent.indexOf("CVV")>=0?"•••• •••• •••• 4821":"CVV •••  ·  "+t("cvvHidden");c.style.transform=""},250)});
+$("jlLaunch").addEventListener("click",openJulia);$("jlClose").addEventListener("click",closeJulia);
+$("jlTeaser").addEventListener("click",function(e){if(e.target.id==="jlTeaserX"){e.stopPropagation();hideTeaser(true);return}openJulia()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("jlPanel").hidden)closeJulia()});
+$("demoBadge").addEventListener("click",function(){toast(t("demoInfo"))});
+/* welcome */
+[].forEach.call(document.querySelectorAll("#welcome [data-lang]"),function(b){b.addEventListener("click",function(ev){ev.stopPropagation();lang=b.getAttribute("data-lang");try{localStorage.setItem(LKEY,lang)}catch(x){}i18nStatic();render()})});
+$("enter").addEventListener("click",function(){$("welcome").classList.add("gone");setTimeout(function(){$("welcome").style.display="none"},400);setTimeout(showTeaser,2500)});
+/* live sample prices */
+setInterval(function(){Object.keys(S.prices).forEach(function(k){var p=S.prices[k]*(1+(Math.random()-.5)*(k==="USDC"?.0006:.006));S.prices[k]=p;S.hist[k].push(p);if(S.hist[k].length>24)S.hist[k].shift()});
+  if(TAB==="crypto"&&!$("sheet").classList.contains("on")){var l=$("coinList"),tt=$("crTotal");if(l)l.innerHTML=coinRows();if(tt)tt.textContent=money(cryptoValue(),"PLN",{mask:1})}},4000);
+i18nStatic();render();
+if("serviceWorker" in navigator)try{navigator.serviceWorker.register("/sw.js").catch(function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>

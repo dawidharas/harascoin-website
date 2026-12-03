@@ -141,7 +141,7 @@ $("f").addEventListener("submit",async e=>{
   if(!answered){msg.textContent=T.needOne;msg.className="msg err";return}
   const mail=String(fd.get("email")||"").trim();if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){msg.textContent=T.badMail;msg.className="msg err";return}
   const out=new URLSearchParams();for(const k of new Set(fd.keys()))out.set(k,fd.getAll(k).join(", "));
-  const live=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname);
+  const live=/(^|\.)(juliaai\.io|harascoin\.io)$|\.netlify\.app$/.test(location.hostname);
   if(!live){msg.textContent=T.prev;return}
   const btn=$("qs").querySelector(".send");btn.disabled=true;btn.textContent=T.sending;
   try{const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:out.toString()});if(!r.ok)throw 0;

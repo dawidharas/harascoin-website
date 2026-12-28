@@ -1,7 +1,7 @@
 /* HarasCoin – service worker (PWA). Strony zawsze z sieci, bez sieci: zapisana kopia albo /offline.html.
    API nigdy nie jest buforowane. Zmiana VERSION czyści stare bufory. */
-const VERSION = "harascoin-pwa-3";
-const SHELL = ["/offline.html", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/manifest.webmanifest", "/og-image.jpg", "/fonts/space-grotesk.woff", "/fonts/ibm-plex-sans.woff"];
+const VERSION = "harascoin-pwa-4";
+const SHELL = ["/app/", "/offline.html", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/manifest.webmanifest", "/og-image.jpg", "/fonts/space-grotesk.woff", "/fonts/ibm-plex-sans.woff"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -26,7 +26,9 @@ self.addEventListener("fetch", (e) => {
       fetch(req).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
         return res;
-      }).catch(() => caches.match(req).then((hit) => hit || caches.match("/offline.html")))
+      }).catch(() => caches.match(req)
+        .then((hit) => hit || (url.pathname.startsWith("/app/") ? caches.match("/app/") : null))
+        .then((hit) => hit || caches.match("/offline.html")))
     );
     return;
   }

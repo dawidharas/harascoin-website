@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0D">
-<meta name="description" content="HarasCoin App – interaktywne demo: konto PLN/EUR, karta, płatności, krypto i asystent Julia AI.">
+<meta name="description" content="HarasCoin App – ćwicz płatności, kartę i krypto bez prawdziwych pieniędzy, z asystentką Julia AI.">
 <link rel="icon" type="image/png" href="/app/icon-192.png"><link rel="apple-touch-icon" href="/app/apple-touch-icon.png"><link rel="manifest" href="/app/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HarasCoin App">
-<title>HarasCoin App · Demo</title>
+<title>HarasCoin App</title>
 
 <style>
 @font-face{font-family:'Space Grotesk';src:url(/fonts/space-grotesk.woff) format('woff');font-weight:300 700;font-display:swap}
@@ -34,7 +34,7 @@ main::-webkit-scrollbar{display:none}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* top bar */
-.top{display:flex;align-items:center;gap:12px;margin:2px 0 18px;padding-right:62px}
+.top{display:flex;align-items:center;gap:12px;margin:2px 0 18px;padding-right:96px}
 .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--garnet),var(--garnet-dim));display:grid;place-items:center;font:700 14px var(--head)}
 .top h1{font:600 19px var(--head);margin:0}
 .top small{display:block;color:var(--muted);font-size:12.5px}
@@ -196,7 +196,7 @@ nav.tabs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-co
 .contact{display:grid;justify-items:center;gap:6px;font-size:12px;min-width:58px}
 .contact i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--head);font-style:normal;color:#fff}
 .qr{width:180px;height:180px;margin:6px auto 12px;background:#fff;border-radius:14px;padding:10px}
-.toast{position:absolute;left:50%;top:calc(54px + env(safe-area-inset-top));transform:translate(-50%,-14px);background:#f2f2f5;color:#111;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:500;opacity:0;transition:.25s;z-index:70;pointer-events:none;max-width:86%;text-align:center}
+.toast{position:absolute;left:50%;top:calc(54px + env(safe-area-inset-top));transform:translate(-50%,-14px);background:#f2f2f5;color:#111;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:500;opacity:0;transition:.25s;z-index:70;pointer-events:none;width:max-content;max-width:86%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* welcome */
@@ -214,11 +214,25 @@ nav.tabs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-co
 .lang-sw button.on{color:var(--ink);border-color:var(--line2)}
 .note{font-size:12px;color:var(--muted);margin:10px 2px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* zadania, konto, powiadomienia */
+.box{margin-top:16px;border-radius:var(--r);padding:16px;background:var(--surface);border:1px solid var(--line2)}
+.box h3{font:600 16px var(--head);margin:0;display:flex;justify-content:space-between;gap:10px}
+.box h3 span{color:var(--muted);font-weight:500}
+.box p{color:var(--muted);font-size:13px;margin:6px 0 0}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.tick2{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;flex:none;font-size:13px;color:#06120c}
+.tick2.on{background:var(--ok);border-color:var(--ok)}
+.task .mid b,.task .mid small{white-space:normal;display:block}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:12px 0}
+.check input{width:20px;height:20px;flex:none;accent-color:var(--garnet-hot);margin:0}.check a{color:var(--ink)}
+.field input{font-size:16px}.err{color:#e5655d;font-size:13px;min-height:18px;margin:8px 0 0}
+.danger{color:#e5655d}
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="demo-badge" id="demoBadge" role="button" tabindex="0">DEMO</div>
+  <button type="button" class="demo-badge" id="demoBadge" data-t="badge"></button>
 
   <section id="welcome">
     <div class="lang-sw"><button data-lang="pl" class="on">PL</button><button data-lang="en">EN</button><button data-lang="nl">NL</button><button data-lang="zh">中文</button></div>
@@ -371,6 +385,97 @@ var LKEY="harascoin_lang",lang="pl";try{var sv=localStorage.getItem(LKEY);if(sv&
 var LOC={pl:"pl-PL",en:"en-IE",nl:"nl-NL",zh:"zh-CN"};function loc(){return LOC[lang]||"pl-PL"}
 function t(k){return (T[lang]&&T[lang][k])||T.pl[k]||k}
 
+
+/* ============ wersja 1.0: tryb ćwiczeń, zadania, konto ============ */
+var X={pl:{badge:"ĆWICZENIA",wTitle:"Poćwicz, zanim ruszą prawdziwe pieniądze",wLead:"Przeklikaj całą aplikację HarasCoin: przelewy, kartę, wymianę walut i krypto. Nic tu nie zepsujesz i nic nie stracisz.",wEnter:"Zacznij ćwiczyć",wF4:"8 krótkich zadań i asystentka Julia AI",wDisc:"Tryb ćwiczeń · środki, karta i transakcje są na niby. Nigdy nie prosimy tu o wpłatę.",
+ user:"Gość",sentLead:"Przelew ćwiczebny wykonany.",topLead:"To środki ćwiczebne. Pojawią się od razu.",topDone:"Dodano środki ćwiczebne",cardHolder:"TWOJE IMIĘ",showDataT:"To karta do ćwiczeń, nie ma prawdziwego numeru.",cvvHidden:"karta do ćwiczeń",bought:"Kupiono na niby",soldT:"Sprzedano na niby",
+ aboutP:"To aplikacja HarasCoin w trybie ćwiczeń. Wszystkie środki, karty i transakcje są na niby, a Twoje postępy zapisują się tylko na tym urządzeniu. Prawdziwe konto i płatności ruszą dopiero z licencjonowanym partnerem.",reset:"Zacznij ćwiczenia od nowa",resetT:"Ćwiczenia zaczynają się od nowa",version:"Wersja",demoInfo:"Tryb ćwiczeń: to nie są prawdziwe pieniądze i nic nie jest naprawdę wysyłane.",
+ crPrices:"Kursy przykładowe",crLive:"Kursy rynkowe · CoinGecko",fxLive:"Średni kurs NBP z",fxSample:"Kurs przykładowy",
+ tasks:"Zadania",tasksLead:"Wykonaj zadania po kolei, a poznasz całą aplikację.",tasksAll:"Wszystkie zadania",taskDone:"Zadanie wykonane",allDone:"Znasz już całą aplikację!",allDoneP:"Wszystkie zadania wykonane. Możesz ćwiczyć dalej albo zostawić adres, a damy znać, gdy ruszy prawdziwa wersja.",
+ m_send:"Wyślij przelew",m_send_s:"Wybierz kontakt, wpisz kwotę i potwierdź",m_exchange:"Wymień złote na euro",m_exchange_s:"Zobacz, ile dostaniesz, zanim potwierdzisz",m_topup:"Doładuj konto",m_topup_s:"Dodaj środki ćwiczebne",m_code:"Zobacz kod płatności",m_code_s:"6 cyfr, które zmieniają się co 2 minuty",m_freeze:"Zamroź kartę",m_freeze_s:"Tak zablokujesz ją, gdy się zgubi",m_limit:"Zmień limit karty",m_limit_s:"Przesuń suwak na ekranie karty",m_crypto:"Kup trochę krypto na niby",m_crypto_s:"Sprawdź, jak zmienia się wartość portfela",m_julia:"Zapytaj Julię",m_julia_s:"Otwórz asystentkę i zadaj pytanie",
+ nfT:"Daj znać, gdy ruszy naprawdę",nfP:"Zaznacz, na co czekasz. Napiszemy tylko w tej sprawie.",nfB:"Powiadom mnie",nfOn:"Jesteś na liście. Damy znać e-mailem.",nfE:"Zmień wybór",nf_account:"Konto i przelewy",nf_card:"Karta",nf_crypto:"Portfel krypto",nfC:"Zgadzam się na e-mail o starcie zaznaczonych funkcji HarasCoin. Zgodę mogę wycofać w każdej chwili w profilu.",nfS:"Zapisz",nfSaved:"Zapisano",
+ acc:"Konto",accP:"Konto jest potrzebne tylko do powiadomień o starcie. Ćwiczyć możesz bez niego.",login:"Zaloguj się lub załóż konto",logT:"Twój e-mail",logP:"Wyślemy 6-cyfrowy kod. Bez hasła.",email:"Adres e-mail",nick:"Imię (nieobowiązkowe)",terms:"Akceptuję {r} i znam {p}.",termsR:"regulamin",termsP:"politykę prywatności",sendCode:"Wyślij kod",codeT:"Wpisz kod z e-maila",codeP:"Kod wysłaliśmy na",codeF:"Kod",enterB:"Zaloguj się",back:"Zmień adres",logged:"Zalogowano",logout:"Wyloguj się",loggedOut:"Wylogowano",del:"Usuń konto",delT:"Usunąć konto?",delP:"Skasujemy Twój adres, imię i zapis na powiadomienia. Tego nie da się cofnąć.",delB:"Usuń na zawsze",deleted:"Konto usunięte",csv:"Pobierz listę oczekujących (CSV)",feedback:"Zgłoś uwagę lub błąd",
+ e_invalid:"Sprawdź adres e-mail.",e_terms:"Zaznacz akceptację regulaminu.",e_consent:"Zaznacz zgodę na e-mail.",e_wrong:"Kod się nie zgadza.",e_expired:"Kod wygasł. Wyślij nowy.",e_locked:"Za dużo prób. Wyślij nowy kod.",e_too_many:"Za dużo prób. Spróbuj później.",e_net:"Nie udało się. Sprawdź internet i spróbuj ponownie."},
+en:{badge:"PRACTICE",wTitle:"Practise before real money arrives",wLead:"Click through the whole HarasCoin app: transfers, card, currency exchange and crypto. You can’t break or lose anything here.",wEnter:"Start practising",wF4:"8 short tasks and the Julia AI assistant",wDisc:"Practice mode · funds, card and transactions are pretend. We never ask you for a payment here.",
+ user:"Guest",sentLead:"Practice transfer completed.",topLead:"These are practice funds. They appear instantly.",topDone:"Practice funds added",cardHolder:"YOUR NAME",showDataT:"This is a practice card with no real number.",cvvHidden:"practice card",bought:"Bought (pretend)",soldT:"Sold (pretend)",
+ aboutP:"This is the HarasCoin app in practice mode. All funds, cards and transactions are pretend, and your progress is saved only on this device. The real account and payments will start only with a licensed partner.",reset:"Start practice again",resetT:"Practice starts again",version:"Version",demoInfo:"Practice mode: this is not real money and nothing is really sent.",
+ crPrices:"Sample prices",crLive:"Market prices · CoinGecko",fxLive:"NBP average rate of",fxSample:"Sample rate",
+ tasks:"Tasks",tasksLead:"Do the tasks one by one and you’ll know the whole app.",tasksAll:"All tasks",taskDone:"Task done",allDone:"You know the whole app!",allDoneP:"All tasks are done. Keep practising, or leave your address and we’ll tell you when the real version starts.",
+ m_send:"Send a transfer",m_send_s:"Pick a contact, enter an amount and confirm",m_exchange:"Exchange złoty for euro",m_exchange_s:"See what you’ll get before you confirm",m_topup:"Top up the account",m_topup_s:"Add practice funds",m_code:"See a payment code",m_code_s:"6 digits that change every 2 minutes",m_freeze:"Freeze the card",m_freeze_s:"How to block it if it gets lost",m_limit:"Change the card limit",m_limit_s:"Move the slider on the card screen",m_crypto:"Buy some pretend crypto",m_crypto_s:"See how the wallet value changes",m_julia:"Ask Julia",m_julia_s:"Open the assistant and ask a question",
+ nfT:"Tell me when it’s real",nfP:"Choose what you’re waiting for. We’ll only write about that.",nfB:"Notify me",nfOn:"You’re on the list. We’ll e-mail you.",nfE:"Change",nf_account:"Account and transfers",nf_card:"Card",nf_crypto:"Crypto wallet",nfC:"I agree to receive an e-mail when the selected HarasCoin features start. I can withdraw this consent at any time in my profile.",nfS:"Save",nfSaved:"Saved",
+ acc:"Account",accP:"You only need an account for launch notifications. You can practise without one.",login:"Log in or create an account",logT:"Your e-mail",logP:"We’ll send a 6-digit code. No password.",email:"E-mail address",nick:"First name (optional)",terms:"I accept the {r} and have read the {p}.",termsR:"terms",termsP:"privacy policy",sendCode:"Send code",codeT:"Enter the code from the e-mail",codeP:"We sent the code to",codeF:"Code",enterB:"Log in",back:"Change address",logged:"Logged in",logout:"Log out",loggedOut:"Logged out",del:"Delete account",delT:"Delete your account?",delP:"We’ll erase your address, name and notification sign-up. This can’t be undone.",delB:"Delete forever",deleted:"Account deleted",csv:"Download the waiting list (CSV)",feedback:"Send feedback or report a bug",
+ e_invalid:"Check the e-mail address.",e_terms:"Please accept the terms.",e_consent:"Please tick the e-mail consent.",e_wrong:"The code doesn’t match.",e_expired:"The code has expired. Send a new one.",e_locked:"Too many attempts. Send a new code.",e_too_many:"Too many attempts. Try again later.",e_net:"That didn’t work. Check your connection and try again."},
+nl:{badge:"OEFENEN",wTitle:"Oefen voordat het echte geld komt",wLead:"Klik door de hele HarasCoin-app: overboekingen, kaart, valuta wisselen en crypto. Je kunt hier niets kapotmaken of verliezen.",wEnter:"Begin met oefenen",wF4:"8 korte opdrachten en de assistent Julia AI",wDisc:"Oefenmodus · geld, kaart en transacties zijn niet echt. We vragen je hier nooit om een betaling.",
+ user:"Gast",sentLead:"Oefenoverboeking uitgevoerd.",topLead:"Dit is oefengeld. Het staat er meteen op.",topDone:"Oefengeld toegevoegd",cardHolder:"JOUW NAAM",showDataT:"Dit is een oefenkaart zonder echt nummer.",cvvHidden:"oefenkaart",bought:"Gekocht (oefening)",soldT:"Verkocht (oefening)",
+ aboutP:"Dit is de HarasCoin-app in oefenmodus. Al het geld, alle kaarten en transacties zijn niet echt, en je voortgang wordt alleen op dit apparaat bewaard. De echte rekening en betalingen starten pas met een vergunde partner.",reset:"Opnieuw beginnen met oefenen",resetT:"Je begint opnieuw",version:"Versie",demoInfo:"Oefenmodus: dit is geen echt geld en er wordt niets echt verstuurd.",
+ crPrices:"Voorbeeldkoersen",crLive:"Marktkoersen · CoinGecko",fxLive:"Gemiddelde NBP-koers van",fxSample:"Voorbeeldkoers",
+ tasks:"Opdrachten",tasksLead:"Doe de opdrachten één voor één en je kent de hele app.",tasksAll:"Alle opdrachten",taskDone:"Opdracht voltooid",allDone:"Je kent de hele app!",allDoneP:"Alle opdrachten zijn klaar. Oefen verder of laat je adres achter, dan laten we weten wanneer de echte versie start.",
+ m_send:"Doe een overboeking",m_send_s:"Kies een contact, vul een bedrag in en bevestig",m_exchange:"Wissel złoty voor euro",m_exchange_s:"Zie wat je krijgt voordat je bevestigt",m_topup:"Waardeer de rekening op",m_topup_s:"Voeg oefengeld toe",m_code:"Bekijk een betaalcode",m_code_s:"6 cijfers die elke 2 minuten veranderen",m_freeze:"Blokkeer de kaart",m_freeze_s:"Zo doe je dat als je hem kwijt bent",m_limit:"Wijzig de kaartlimiet",m_limit_s:"Verschuif de regelaar op het kaartscherm",m_crypto:"Koop wat oefencrypto",m_crypto_s:"Zie hoe de waarde van de wallet verandert",m_julia:"Vraag het Julia",m_julia_s:"Open de assistent en stel een vraag",
+ nfT:"Laat weten wanneer het echt start",nfP:"Kies waar je op wacht. We mailen alleen daarover.",nfB:"Houd me op de hoogte",nfOn:"Je staat op de lijst. We mailen je.",nfE:"Wijzigen",nf_account:"Rekening en overboekingen",nf_card:"Kaart",nf_crypto:"Cryptowallet",nfC:"Ik ga akkoord met een e-mail zodra de gekozen HarasCoin-functies starten. Ik kan dit altijd intrekken in mijn profiel.",nfS:"Opslaan",nfSaved:"Opgeslagen",
+ acc:"Account",accP:"Je hebt alleen een account nodig voor een bericht bij de start. Oefenen kan zonder.",login:"Inloggen of account maken",logT:"Je e-mail",logP:"We sturen een code van 6 cijfers. Geen wachtwoord.",email:"E-mailadres",nick:"Voornaam (optioneel)",terms:"Ik accepteer de {r} en heb het {p} gelezen.",termsR:"voorwaarden",termsP:"privacybeleid",sendCode:"Code versturen",codeT:"Voer de code uit de e-mail in",codeP:"We stuurden de code naar",codeF:"Code",enterB:"Inloggen",back:"Adres wijzigen",logged:"Ingelogd",logout:"Uitloggen",loggedOut:"Uitgelogd",del:"Account verwijderen",delT:"Account verwijderen?",delP:"We wissen je adres, naam en aanmelding voor berichten. Dit kan niet ongedaan worden gemaakt.",delB:"Definitief verwijderen",deleted:"Account verwijderd",csv:"Wachtlijst downloaden (CSV)",feedback:"Feedback of fout melden",
+ e_invalid:"Controleer het e-mailadres.",e_terms:"Accepteer de voorwaarden.",e_consent:"Vink de toestemming voor e-mail aan.",e_wrong:"De code klopt niet.",e_expired:"De code is verlopen. Stuur een nieuwe.",e_locked:"Te veel pogingen. Stuur een nieuwe code.",e_too_many:"Te veel pogingen. Probeer het later.",e_net:"Het is niet gelukt. Controleer je verbinding en probeer het opnieuw."},
+zh:{badge:"练习",wTitle:"在真实资金到来之前先练习",wLead:"体验整个 HarasCoin 应用：转账、卡片、货币兑换和加密资产。在这里不会弄坏或损失任何东西。",wEnter:"开始练习",wF4:"8 个小任务和 Julia AI 助手",wDisc:"练习模式 · 资金、卡片和交易均为模拟。我们绝不会在此要求您付款。",
+ user:"访客",sentLead:"练习转账已完成。",topLead:"这是练习资金，即时到账。",topDone:"已添加练习资金",cardHolder:"您的姓名",showDataT:"这是练习卡，没有真实卡号。",cvvHidden:"练习卡",bought:"已模拟买入",soldT:"已模拟卖出",
+ aboutP:"这是处于练习模式的 HarasCoin 应用。所有资金、卡片和交易均为模拟，您的进度仅保存在本设备上。真实账户与支付将在与持牌机构合作后才会启动。",reset:"重新开始练习",resetT:"练习已重新开始",version:"版本",demoInfo:"练习模式：这不是真实资金，不会真正发送任何内容。",
+ crPrices:"示例价格",crLive:"市场价格 · CoinGecko",fxLive:"NBP 平均汇率",fxSample:"示例汇率",
+ tasks:"任务",tasksLead:"逐一完成任务，即可熟悉整个应用。",tasksAll:"全部任务",taskDone:"任务完成",allDone:"您已熟悉整个应用！",allDoneP:"所有任务均已完成。您可以继续练习，或留下邮箱，正式版上线时我们会通知您。",
+ m_send:"进行一次转账",m_send_s:"选择联系人，输入金额并确认",m_exchange:"将兹罗提兑换成欧元",m_exchange_s:"确认前先查看可得金额",m_topup:"为账户充值",m_topup_s:"添加练习资金",m_code:"查看付款码",m_code_s:"每 2 分钟更换的 6 位数字",m_freeze:"冻结卡片",m_freeze_s:"卡片丢失时这样锁卡",m_limit:"修改卡片限额",m_limit_s:"在卡片页面拖动滑块",m_crypto:"模拟买入一些加密资产",m_crypto_s:"观察钱包价值的变化",m_julia:"问问 Julia",m_julia_s:"打开助手并提一个问题",
+ nfT:"正式上线时通知我",nfP:"选择您期待的功能，我们只会就此发送邮件。",nfB:"通知我",nfOn:"您已在名单上，我们会发邮件通知。",nfE:"修改",nf_account:"账户与转账",nf_card:"卡片",nf_crypto:"加密钱包",nfC:"我同意在所选 HarasCoin 功能上线时接收邮件。我可以随时在个人资料中撤回同意。",nfS:"保存",nfSaved:"已保存",
+ acc:"账户",accP:"只有接收上线通知才需要账户，练习无需账户。",login:"登录或创建账户",logT:"您的邮箱",logP:"我们会发送 6 位验证码，无需密码。",email:"邮箱地址",nick:"名字（选填）",terms:"我接受{r}并已阅读{p}。",termsR:"使用条款",termsP:"隐私政策",sendCode:"发送验证码",codeT:"输入邮件中的验证码",codeP:"验证码已发送至",codeF:"验证码",enterB:"登录",back:"更改邮箱",logged:"已登录",logout:"退出登录",loggedOut:"已退出",del:"删除账户",delT:"删除账户？",delP:"我们将删除您的邮箱、名字和通知登记，此操作无法撤销。",delB:"永久删除",deleted:"账户已删除",csv:"下载等候名单（CSV）",feedback:"反馈意见或报告问题",
+ e_invalid:"请检查邮箱地址。",e_terms:"请接受使用条款。",e_consent:"请勾选邮件同意。",e_wrong:"验证码不正确。",e_expired:"验证码已过期，请重新发送。",e_locked:"尝试次数过多，请重新发送验证码。",e_too_many:"尝试次数过多，请稍后再试。",e_net:"操作失败，请检查网络后重试。"}};
+Object.keys(X).forEach(function(l){Object.assign(T[l],X[l])});
+var VERSION="1.0",SKEY="harascoin_practice_v1",ME=null,READY=false,FX=null,LIVE=null;
+function userName(){return ME?ME.name:t("user")}
+function letter(){return esc(ME?Array.from(ME.name)[0].toUpperCase():"H")}
+
+/* zadania */
+var TASKS=[["send",function(){flowSend()}],["exchange",function(){flowExchange()}],["topup",function(){flowTopup()}],["code",function(){flowCode()}],["freeze",function(){closeSheet();go("card")}],["limit",function(){closeSheet();go("card")}],["crypto",function(){flowTrade("buy")}],["julia",function(){closeSheet();openJulia()}]];
+function doneCount(){return TASKS.filter(function(x){return S.done[x[0]]}).length}
+function mission(id){if(S.done[id])return;S.done[id]=1;save();var n=doneCount();
+  setTimeout(function(){toast("✓ "+t("taskDone")+" · "+n+"/"+TASKS.length)},350);if(n===TASKS.length)ALLDONE=true}
+var ALLDONE=false;
+function taskRow(x){var on=S.done[x[0]];return'<button class="row task" data-task="'+x[0]+'"><span class="tick2'+(on?" on":"")+'">'+(on?"✓":"")+'</span><span class="mid"><b>'+t("m_"+x[0])+"</b><small>"+t("m_"+x[0]+"_s")+"</small></span></button>"}
+function bar(){return'<div class="bar"><i style="width:'+doneCount()/TASKS.length*100+'%"></i></div>'}
+function tasksCard(){var left=TASKS.filter(function(x){return!S.done[x[0]]});
+  return'<div class="box"><h3>'+t("tasks")+"<span>"+doneCount()+"/"+TASKS.length+"</span></h3>"+bar()+(left.length?left.slice(0,2).map(taskRow).join(""):"<p>"+t("allDone")+"</p>")+'<button class="btn ghost" data-act="tasks">'+t("tasksAll")+"</button></div>"}
+function flowTasks(){openSheet("<h3>"+t("tasks")+" · "+doneCount()+"/"+TASKS.length+'</h3><p class="lead">'+t("tasksLead")+"</p>"+bar()+TASKS.map(taskRow).join(""))}
+function flowAllDone(){openSheet(successHtml(t("allDone"),t("allDoneP")));if(READY&&!(ME&&ME.notify.length))$("sheetBody").insertAdjacentHTML("beforeend",'<button class="btn ghost" data-act="notify">'+t("nfB")+"</button>")}
+
+/* zapis postępów: tylko na tym urządzeniu */
+function save(){try{localStorage.setItem(SKEY,JSON.stringify({hide:S.hide,acc:S.acc,bal:S.bal,crypto:S.crypto,card:S.card,tx:S.tx.slice(0,200),done:S.done}))}catch(e){}}
+function load(){try{var o=JSON.parse(localStorage.getItem(SKEY));if(o&&o.bal&&o.crypto&&o.card&&Array.isArray(o.tx))["hide","acc","bal","crypto","card","tx","done"].forEach(function(k){if(o[k]!=null)S[k]=o[k]})}catch(e){}}
+
+/* kursy */
+function loadRates(){fetch("/api/rates").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  if(d.fx&&d.fx.eur>0){FX=d.fx;EURPLN=d.fx.eur}
+  if(d.coins){LIVE=d.coins;Object.keys(COINS).forEach(function(k){var c=LIVE[k];S.prices[k]=c.price;S.hist[k]=c.hist.length>1?c.hist.concat(c.price):[c.price,c.price]})}
+  if(!$("sheet").classList.contains("on"))render()}).catch(function(){})}
+
+/* konto */
+function api(path,body){return fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{}).then(function(r){return r.json().then(function(d){if(!r.ok)throw d.error||"net";return d})}).catch(function(e){throw typeof e==="string"?e:"net"})}
+function fail(e){var el=$("err"),k="e_"+e;if(el)el.textContent=T.pl[k]?t(k):t("e_net")}
+function busy(b,p){b.disabled=true;return p.catch(fail).then(function(){if(b.isConnected)b.disabled=false})}
+function loadMe(){api("/api/account").then(function(d){READY=!!d.ready;ME=d.user;if(!$("sheet").classList.contains("on"))render()}).catch(function(){})}
+function flowLogin(next){var st={email:"",name:"",ok:false};
+  function a(){openSheet("<h3>"+t("logT")+'</h3><p class="lead">'+t("logP")+'</p><form id="lf" novalidate><label class="field"><span>'+t("email")+'</span><input id="le" type="email" autocomplete="email" inputmode="email" maxlength="160" value="'+esc(st.email)+'"></label><label class="field"><span>'+t("nick")+'</span><input id="ln" autocomplete="given-name" maxlength="40" value="'+esc(st.name)+'"></label><label class="check"><input type="checkbox" id="lt"'+(st.ok?" checked":"")+"><span>"+t("terms").replace("{r}",'<a href="/regulamin'+(lang==="pl"?"":"#en")+'" target="_blank" rel="noopener">'+t("termsR")+"</a>").replace("{p}",'<a href="/polityka-prywatnosci'+(lang==="pl"?"":"#en")+'" target="_blank" rel="noopener">'+t("termsP")+'</a>')+'</span></label><p class="err" id="err" role="alert"></p><button class="btn" id="lb">'+t("sendCode")+"</button></form>");
+    $("lf").onsubmit=function(e){e.preventDefault();st.email=$("le").value.trim();st.name=$("ln").value.trim();st.ok=$("lt").checked;
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(st.email))return fail("invalid");if(!st.ok)return fail("terms");
+      busy($("lb"),api("/api/auth/start",{email:st.email,lang:lang}).then(b))}}
+  function b(){$("sheetBody").innerHTML="<h3>"+t("codeT")+'</h3><p class="lead">'+t("codeP")+" "+esc(st.email)+'</p><form id="cf" novalidate><label class="field"><span>'+t("codeF")+'</span><input id="cc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="font:600 26px var(--mono);letter-spacing:.3em;text-align:center"></label><p class="err" id="err" role="alert"></p><button class="btn" id="cb">'+t("enterB")+'</button><button type="button" class="btn ghost" id="cx">'+t("back")+"</button></form>";
+    $("cc").focus();$("cx").onclick=a;
+    $("cf").onsubmit=function(e){e.preventDefault();busy($("cb"),api("/api/auth/verify",{email:st.email,code:$("cc").value.replace(/\D/g,""),name:st.name,lang:lang,terms:true}).then(function(d){ME=d.user;toast(t("logged"));if(next)next();else closeSheet()}))}}
+  a()}
+function flowNotify(){if(!ME)return flowLogin(flowNotify);
+  openSheet("<h3>"+t("nfT")+'</h3><p class="lead">'+t("nfP")+'</p><form id="nf">'+["account","card","crypto"].map(function(k){return'<label class="check" style="color:var(--ink);font-size:15px"><input type="checkbox" name="i" value="'+k+'"'+(ME.notify.indexOf(k)>=0?" checked":"")+"><span>"+t("nf_"+k)+"</span></label>"}).join("")+'<hr style="border:0;border-top:1px solid var(--line)"><label class="check"><input type="checkbox" id="nc"'+(ME.notify.length?" checked":"")+"><span>"+t("nfC")+'</span></label><p class="err" id="err" role="alert"></p><button class="btn" id="nb">'+t("nfS")+"</button></form>");
+  $("nf").onsubmit=function(e){e.preventDefault();var items=[].map.call(document.querySelectorAll('#nf [name="i"]:checked'),function(x){return x.value}),c=$("nc").checked;if(!c&&!ME.notify.length&&items.length)return fail("consent");if(!c)items=[];
+    busy($("nb"),api("/api/account",{action:"notify",items:items,consent:c}).then(function(d){ME=d.user;closeSheet();toast(t("nfSaved"))}))}}
+function flowDelete(){openSheet("<h3>"+t("delT")+'</h3><p class="lead">'+t("delP")+'</p><p class="err" id="err" role="alert"></p><button class="btn" id="db">'+t("delB")+'</button><button class="btn ghost" data-close>'+t("cancel")+"</button>");
+  $("db").onclick=function(){busy($("db"),api("/api/account",{action:"delete"}).then(function(){ME=null;closeSheet();toast(t("deleted"))}))}}
+function notifyCard(){if(!READY)return"";var on=ME&&ME.notify.length;return'<div class="box"><h3>'+t("nfT")+"</h3><p>"+(on?t("nfOn")+" "+ME.notify.map(function(k){return t("nf_"+k)}).join(", ")+".":t("nfP"))+'</p><button class="btn ghost" data-act="notify">'+(on?t("nfE"):t("nfB"))+"</button></div>"}
+function accountCard(){if(!READY)return"";
+  function it(act,icn,label,cls){return'<button class="row" data-act="'+act+'"><span class="row-ic">'+ic(icn)+'</span><span class="mid"><b class="'+(cls||"")+'">'+label+"</b></span></button>"}
+  return"<h2>"+t("acc")+'</h2><div class="card-box">'+(ME?it("logout","receive",t("logout"))+(ME.owner?'<a class="row" style="text-decoration:none;color:inherit" href="/api/waitlist"><span class="row-ic">'+ic("link")+'</span><span class="mid"><b>'+t("csv")+"</b></span></a>":"")+it("delacc","reset",t("del"),"danger"):it("login","shield",t("login")))+"</div>"+(ME?"":'<p class="note">'+t("accP")+"</p>")}
+
 /* ============ demo data ============ */
 var CAT={food:{c:"#E07B39",k:"cFood",i:"🍽"},shop:{c:"#8E6AD8",k:"cShop",i:"🛍"},transport:{c:"#3B8ED0",k:"cTransport",i:"🚆"},bills:{c:"#45566B",k:"cBills",i:"🧾"},fun:{c:"#D2554D",k:"cFun",i:"🎬"},income:{c:"#3FB37F",k:"cIncome",i:"↓"},transfer:{c:"#5D6B7E",k:"cTransfer",i:"↗"},exchange:{c:"#B08A3E",k:"cExchange",i:"⇄"},crypto:{c:"#F7931A",k:"cCrypto",i:"₿"},topup:{c:"#3FB37F",k:"cTopup",i:"+"}};
 var CONTACTS=[{n:"Anna K.",c:"#C0504D"},{n:"Marek W.",c:"#3B8ED0"},{n:"Ola N.",c:"#8E6AD8"},{n:"Piotr Z.",c:"#3FB37F"},{n:"Kasia L.",c:"#E07B39"},{n:"Tomek B.",c:"#45566B"}];
@@ -382,6 +487,7 @@ function seed(){return{
   bal:{PLN:12480.55,EUR:1830.20},
   crypto:{BTC:0.0421,ETH:0.85,SOL:6.2,USDC:250},
   prices:JSON.parse(JSON.stringify(BASE_PRICES)),hist:{},
+  done:{},
   card:{frozen:false,online:true,contactless:true,limit:5000},
   set:{bio:true,notif:true},
   tx:[
@@ -421,8 +527,8 @@ function ic(n){var P={send:'<path d="M5 12h14M13 6l6 6-6 6"/>',receive:'<path d=
 function catIcon(c){var k=CAT[c]||CAT.transfer;return '<span class="row-ic" style="background:'+k.c+'22;color:'+k.c+'">'+k.i+"</span>"}
 function txRow(x){return '<button class="row" data-tx="'+x.id+'">'+catIcon(x.cat)+'<span class="mid"><b>'+esc(x.t)+"</b><small>"+t((CAT[x.cat]||CAT.transfer).k)+" · "+when(x.at)+'</small></span><span class="amt'+(x.a>0?" plus":"")+'">'+money(x.a,x.cur,{sign:x.a>0,mask:1})+"</span></button>"}
 function spark(k){var h=S.hist[k],mn=Math.min.apply(0,h),mx=Math.max.apply(0,h),r=mx-mn||1;var pts=h.map(function(v,i){return (i/(h.length-1)*64).toFixed(1)+","+(26-(v-mn)/r*24).toFixed(1)}).join(" ");
-  var up=h[h.length-1]>=h[0];return '<svg class="spark" viewBox="0 0 64 28"><polyline points="'+pts+'" fill="none" stroke="'+(up?"#3FB37F":"#e5655d")+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
-function chg(k){var h=S.hist[k];return (h[h.length-1]/h[0]-1)*100}
+  var up=chg(k)>=0;return '<svg class="spark" viewBox="0 0 64 28"><polyline points="'+pts+'" fill="none" stroke="'+(up?"#3FB37F":"#e5655d")+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
+function chg(k){if(LIVE)return LIVE[k].chg;var h=S.hist[k];return (h[h.length-1]/h[0]-1)*100}
 
 /* ============ screens ============ */
 function renderHome(){
@@ -430,14 +536,14 @@ function renderHome(){
   var keys=Object.keys(spent).sort(function(a,b){return spent[b]-spent[a]}),acc=0;
   var grad=keys.map(function(k){var s=acc/tot*360;acc+=spent[k];return CAT[k].c+" "+s.toFixed(1)+"deg "+(acc/tot*360).toFixed(1)+"deg"}).join(",");
   $("s-home").innerHTML=
-   '<div class="top"><button class="avatar avatar-btn" data-tab="profile" aria-label="'+t("tProfile")+'">D</button><div style="flex:1"><small>'+t("hello")+' 👋</small><h1>'+t("user")+'</h1></div><button class="icon-btn" data-act="notif" aria-label="Powiadomienia">'+ic("bell")+"</button></div>"+
+   '<div class="top"><button class="avatar avatar-btn" data-tab="profile" aria-label="'+t("tProfile")+'">'+letter()+'</button><div style="flex:1"><small>'+t("hello")+' 👋</small><h1>'+esc(userName())+'</h1></div></div>'+
    '<div class="hero"><div class="label"><span>'+t("total")+'</span><button class="eye" data-act="hide">'+ic(S.hide?"eye":"eyeoff").replace('aria-hidden="true"','style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8"')+(S.hide?t("show"):t("hide"))+"</button></div>"+
    '<div class="big num">'+money(totalPLN(),"PLN",{mask:1})+'</div><div class="sub">'+t("cryptoIncl")+" "+money(cryptoValue(),"PLN",{mask:1})+"</div>"+
    '<div class="accounts"><button class="acc'+(S.acc==="PLN"?" sel":"")+'" data-acc="PLN"><span><i class="flag">PL</i>PLN</span><b class="num">'+money(S.bal.PLN,"PLN",{mask:1})+'</b></button><button class="acc'+(S.acc==="EUR"?" sel":"")+'" data-acc="EUR"><span><i class="flag">EU</i>EUR</span><b class="num">'+money(S.bal.EUR,"EUR",{mask:1})+"</b></button></div></div>"+
-   '<div class="qas"><button class="qa primary" data-act="send"><i>'+ic("send")+"</i>"+t("qSend")+'</button><button class="qa" data-act="receive"><i>'+ic("receive")+"</i>"+t("qReceive")+'</button><button class="qa" data-act="exchange"><i>'+ic("ex")+"</i>"+t("qExchange")+'</button><button class="qa" data-act="code"><i>'+ic("code")+"</i>"+t("qCode")+"</button></div>"+
+   '<div class="qas"><button class="qa primary" data-act="send"><i>'+ic("send")+"</i>"+t("qSend")+'</button><button class="qa" data-act="receive"><i>'+ic("receive")+"</i>"+t("qReceive")+'</button><button class="qa" data-act="exchange"><i>'+ic("ex")+"</i>"+t("qExchange")+'</button><button class="qa" data-act="code"><i>'+ic("code")+"</i>"+t("qCode")+"</button></div>"+tasksCard()+
    '<h2>'+t("recent")+'<button data-act="history">'+t("all")+'</button></h2><div class="card-box">'+S.tx.slice(0,5).map(txRow).join("")+"</div>"+
    '<h2>'+t("month")+'</h2><div class="card-box ins"><div class="donut" style="background:conic-gradient('+(grad||"var(--line) 0 360deg")+')"><span class="num">'+money(tot,"PLN",{d:0,mask:1})+'</span></div><div class="legend">'+keys.map(function(k){return'<div><span><i style="background:'+CAT[k].c+'"></i>'+t(CAT[k].k)+'</span><b class="num">'+money(spent[k],"PLN",{d:0,mask:1})+"</b></div>"}).join("")+"</div></div>"+
-   '<p class="note">'+t("demoInfo")+"</p>"}
+   notifyCard()+'<p class="note">'+t("demoInfo")+"</p>"}
 function renderPay(){
   function item(act,icn,title,sub){return'<button class="row" data-act="'+act+'"><span class="row-ic">'+ic(icn)+'</span><span class="mid"><b>'+title+"</b><small>"+sub+'</small></span><span style="color:var(--muted)">'+ic("chev").replace('aria-hidden="true"','style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"')+"</span></button>"}
   $("s-pay").innerHTML='<div class="top"><div style="flex:1"><h1>'+t("payTitle")+"</h1><small>"+t("payLead")+"</small></div></div>"+
@@ -446,27 +552,25 @@ function renderPay(){
 function renderCard(){var c=S.card,spent=S.tx.filter(function(x){return x.a<0&&["food","shop","transport","bills","fun"].indexOf(x.cat)>=0}).reduce(function(s,x){return s-x.a*(x.cur==="EUR"?EURPLN:1)},0);
   function tg(key,icn,title,sub){return'<button class="row" data-toggle="'+key+'"><span class="row-ic">'+ic(icn)+'</span><span class="mid"><b>'+title+"</b>"+(sub?"<small>"+sub+"</small>":"")+'</span><span class="toggle'+((key==="frozen"?c.frozen:c[key])?" on":"")+'"></span></button>'}
   $("s-card").innerHTML='<div class="top"><div style="flex:1"><h1>'+t("cardTitle")+"</h1><small>"+t("cardVirtual")+" · •••• 4821</small></div></div>"+
-   '<div class="bank-card'+(c.frozen?" frozen":"")+'" id="bankCard" role="button" aria-label="'+t("tapFlip")+'"><div class="logo"><img src="data:image/webp;base64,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" alt="">HarasCoin</div><span class="frozen-tag">'+t("frozen")+'</span><div class="chipi"></div><div class="pan" id="pan">•••• •••• •••• 4821</div><div class="bot"><span>'+t("cardHolder")+"<br>12/29</span><span class=\"net\">VISA</span></div></div>"+
+   '<div class="bank-card'+(c.frozen?" frozen":"")+'" id="bankCard" role="button" aria-label="'+t("tapFlip")+'"><div class="logo"><img src="data:image/webp;base64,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" alt="">HarasCoin</div><span class="frozen-tag">'+t("frozen")+'</span><div class="chipi"></div><div class="pan" id="pan">•••• •••• •••• 4821</div><div class="bot"><span>'+(ME?esc(ME.name.toUpperCase()):t("cardHolder"))+"<br>12/29</span><span class=\"net\" style=\"font-size:12px\">"+t("badge")+"</span></div></div>"+
    '<p class="note" style="text-align:center">'+t("tapFlip")+"</p>"+
    '<h2>'+t("cardSpent")+'</h2><div class="card-box" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="num" style="font-size:22px">'+money(spent,"PLN",{d:0,mask:1})+'</b><span style="color:var(--muted);font-size:13px">/ '+money(c.limit,"PLN",{d:0})+'</span></div><div class="timer" style="margin-top:10px"><i style="width:'+Math.min(100,spent/c.limit*100).toFixed(1)+'%"></i></div>'+
    '<label class="field" style="margin-bottom:0"><span>'+t("limit")+': <b id="limV">'+money(c.limit,"PLN",{d:0})+'</b></span><input type="range" min="500" max="20000" step="500" value="'+c.limit+'" id="limit"></label></div>'+
    '<h2></h2><div class="card-box">'+tg("frozen","snow",t("freeze"),t("freezeSub"))+tg("online","globe",t("online"))+tg("contactless","wave",t("contactless"))+'<button class="row" data-act="carddata"><span class="row-ic">'+ic("eye")+'</span><span class="mid"><b>'+t("showData")+'</b></span></button></div>'+
    '<h2></h2><div class="card-box"><button class="row" data-act="order"><span class="row-ic">'+ic("ring")+'</span><span class="mid"><b>'+t("order")+"</b><small>"+t("orderSub")+'</small></span><span class="pill">'+t("soon")+"</span></button></div>"}
 function renderCrypto(){var v=cryptoValue();
-  $("s-crypto").innerHTML='<div class="top"><div style="flex:1"><h1>'+t("crTitle")+"</h1><small>"+t("crPrices")+"</small></div></div>"+
+  $("s-crypto").innerHTML='<div class="top"><div style="flex:1"><h1>'+t("crTitle")+"</h1><small>"+(LIVE?t("crLive"):t("crPrices"))+"</small></div></div>"+
    '<div class="hero"><div class="label"><span>'+t("crValue")+'</span></div><div class="big num" id="crTotal">'+money(v,"PLN",{mask:1})+'</div><div class="qas" style="grid-template-columns:1fr 1fr;margin:14px 0 0"><button class="btn" style="margin:0" data-trade="buy">'+t("buy")+'</button><button class="btn ghost" style="margin:0" data-trade="sell">'+t("sell")+"</button></div></div>"+
    '<h2>'+t("holdings")+'</h2><div class="card-box" id="coinList">'+coinRows()+"</div>"+
    '<div class="har"><h3>'+t("harT")+' <span class="pill">'+t("soon")+"</span></h3><p>"+t("harP")+'</p><dl class="kv"><dt>'+t("harSupply")+"</dt><dd>"+t("harSupplyV")+"</dd><dt>"+t("harWp")+"</dt><dd>"+t("harWpV")+"</dd><dt>"+t("harSale")+"</dt><dd>"+t("harSaleV")+'</dd></dl><a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="https://harascoin.io/#web3" target="_blank" rel="noopener">'+t("harMore")+"</a></div>"}
 function coinRows(){return Object.keys(COINS).map(function(k){var q=S.crypto[k]||0,p=S.prices[k],c=chg(k);
   return'<button class="row" data-trade="buy" data-coin="'+k+'"><span class="coin" style="background:'+COINS[k].c+'">'+k.slice(0,3)+'</span><span class="mid"><b>'+COINS[k].n+"</b><small>"+cryptoAmt(q,k)+"</small></span>"+spark(k)+'<span class="amt">'+money(q*p,"PLN",{mask:1})+'<small class="'+(c>=0?"up":"down")+'">'+(c>=0?"▲ ":"▼ ")+Math.abs(c).toFixed(2)+"%</small></span></button>"}).join("")}
 function renderProfile(){
-  function tg(key,icn,title){return'<button class="row" data-set="'+key+'"><span class="row-ic">'+ic(icn)+'</span><span class="mid"><b>'+title+'</b></span><span class="toggle'+(S.set[key]?" on":"")+'"></span></button>'}
-  $("s-profile").innerHTML='<div class="top"><div class="avatar" style="width:54px;height:54px;font-size:20px">D</div><div style="flex:1"><h1>'+t("user")+'</h1><small>demo@harascoin.io</small></div></div>'+
+  $("s-profile").innerHTML='<div class="top"><div class="avatar" style="width:54px;height:54px;font-size:20px">'+letter()+'</div><div style="flex:1;min-width:0"><h1>'+esc(userName())+'</h1><small style="overflow-wrap:anywhere">'+(ME?esc(ME.email):t("demoInfo"))+'</small></div></div>'+accountCard()+notifyCard()+
    '<h2>'+t("lang")+'</h2><div class="seg" role="radiogroup">'+[["pl","PL"],["en","EN"],["nl","NL"],["zh","中文"]].map(function(x){return'<button role="radio" aria-checked="'+(lang===x[0])+'" data-lang="'+x[0]+'" class="'+(lang===x[0]?"on":"")+'">'+x[1]+"</button>"}).join("")+'</div>'+
-   '<h2>'+t("security")+'</h2><div class="card-box">'+tg("bio","shield",t("biometric"))+tg("notif","bell",t("notif"))+"</div>"+
    '<h2>'+t("about")+'</h2><div class="card-box" style="padding:14px;color:var(--muted);font-size:13.5px">'+t("aboutP")+'</div>'+
-   '<h2></h2><div class="card-box"><a class="row" style="text-decoration:none;color:inherit" href="https://harascoin.io" target="_blank" rel="noopener"><span class="row-ic">'+ic("link")+'</span><span class="mid"><b>'+t("site")+'</b></span></a><button class="row" data-act="reset"><span class="row-ic">'+ic("reset")+'</span><span class="mid"><b>'+t("reset")+"</b></span></button></div>"+
-   '<p class="note" style="text-align:center">'+t("version")+" 0.1 · © 2026 HarasCoin</p>"}
+   '<h2></h2><div class="card-box"><a class="row" style="text-decoration:none;color:inherit" href="https://harascoin.io" target="_blank" rel="noopener"><span class="row-ic">'+ic("link")+'</span><span class="mid"><b>'+t("site")+'</b></span></a><a class="row" style="text-decoration:none;color:inherit" href="mailto:kontakt@harascoin.io?subject=HarasCoin%20App%20'+VERSION+'"><span class="row-ic">'+ic("info")+'</span><span class="mid"><b>'+t("feedback")+'</b><small>kontakt@harascoin.io</small></span></a><button class="row" data-act="reset"><span class="row-ic">'+ic("reset")+'</span><span class="mid"><b>'+t("reset")+"</b></span></button></div>"+
+   '<p class="note" style="text-align:center">'+t("version")+" "+VERSION+" · © 2026 HarasCoin</p>"}
 var JURL="https://juliaai.io/embed/julia?agent=MARKETS&lang=";
 function onHarasCoin(){return /(^|\.)harascoin\.io$/.test(location.hostname)}
 function renderJulia(){var el=$("jlBody");
@@ -476,12 +580,13 @@ function renderJulia(){var el=$("jlBody");
   el.innerHTML='<div class="jhero"><h3>'+t("jTitle")+'</h3><p>'+t("jHero")+'</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+JURL+lang+'" target="_blank" rel="noopener">'+t("jOpen")+'</a></div>'+
    '<h2>'+t("jCan")+'</h2><div class="card-box"><ul class="jlist">'+C.map(function(c){return'<li><i>'+c[0]+'</i><span><b>'+t(c[1])+'</b><small>'+t(c[2])+'</small></span></li>'}).join("")+'</ul></div>'+
    '<div class="jdisc">'+t("jDisc")+'</div><p class="note">'+t("jNote")+'</p>'}
-function openJulia(){hideTeaser(true);$("jlPanel").hidden=false;$("jlLaunch").hidden=true;renderJulia();setTimeout(function(){$("jlClose").focus()},50)}
-function closeJulia(){$("jlPanel").hidden=true;$("jlLaunch").hidden=false;$("jlLaunch").focus()}
+function openJulia(){mission("julia");hideTeaser(true);$("jlPanel").hidden=false;$("jlLaunch").hidden=true;renderJulia();setTimeout(function(){$("jlClose").focus()},50)}
+function closeJulia(){$("jlPanel").hidden=true;$("jlLaunch").hidden=false;$("jlLaunch").focus();render();celebrate()}
+function celebrate(){if(ALLDONE){ALLDONE=false;flowAllDone()}}
 function hideTeaser(forever){$("jlTeaser").hidden=true;if(forever)try{sessionStorage.setItem("hc-jl-teased","1")}catch(e){}}
 function showTeaser(){var seen=false;try{seen=sessionStorage.getItem("hc-jl-teased")==="1"}catch(e){}if(seen||!$("jlPanel").hidden)return;$("jlTeaserT").textContent=t("jTeaser");$("jlTeaser").hidden=false}
 var TAB="home";
-function render(){({home:renderHome,pay:renderPay,card:renderCard,crypto:renderCrypto,profile:renderProfile})[TAB]();i18nStatic();$("jlLaunch").setAttribute("aria-label",t("jAria"));if(!$("jlTeaser").hidden)$("jlTeaserT").textContent=t("jTeaser");if(!$("jlPanel").hidden)renderJulia()}
+function render(){save();({home:renderHome,pay:renderPay,card:renderCard,crypto:renderCrypto,profile:renderProfile})[TAB]();i18nStatic();$("jlLaunch").setAttribute("aria-label",t("jAria"));if(!$("jlTeaser").hidden)$("jlTeaserT").textContent=t("jTeaser");if(!$("jlPanel").hidden)renderJulia()}
 function i18nStatic(){document.documentElement.lang=lang==="zh"?"zh-CN":lang;[].forEach.call(document.querySelectorAll("[data-t]"),function(el){el.textContent=t(el.getAttribute("data-t"))});
   [].forEach.call(document.querySelectorAll("#welcome .lang-sw button"),function(b){b.classList.toggle("on",b.getAttribute("data-lang")===lang)})}
 function go(tab){TAB=tab;[].forEach.call(document.querySelectorAll(".screen"),function(s){s.classList.toggle("on",s.id==="s-"+tab)});
@@ -490,7 +595,7 @@ function go(tab){TAB=tab;[].forEach.call(document.querySelectorAll(".screen"),fu
 /* ============ sheet ============ */
 var onClose=null;
 function openSheet(html,close){$("sheetBody").innerHTML=html;$("sheet").scrollTop=0;$("sheet").classList.add("on");$("scrim").classList.add("on");onClose=close||null}
-function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(onClose){var f=onClose;onClose=null;f()}render()}
+function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(onClose){var f=onClose;onClose=null;f()}render();celebrate()}
 $("scrim").addEventListener("click",closeSheet);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("sheet").classList.contains("on"))closeSheet()});
 function successHtml(title,lead){return'<div class="success"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h3>'+title+'</h3><p class="lead">'+lead+'</p></div><button class="btn" data-close>'+t("done")+"</button>"}
@@ -515,22 +620,22 @@ function flowSend(contact){var st={to:contact!=null?CONTACTS[contact].n:"",iban:
     [].forEach.call(document.querySelectorAll("[data-cur]"),function(c){c.onclick=function(){st.cur=c.getAttribute("data-cur");step2()}});
     $("s2n").onclick=function(){st.title=$("fTitle").value.trim()||t("titleDef");step3(upd())}}
   function step3(a){$("sheetBody").innerHTML='<h3>'+t("confirmPay")+'</h3><div class="amount-display num">'+money(a,st.cur)+'</div><div class="summary"><div><span>'+t("recipient")+"</span><b>"+esc(st.to)+"</b></div>"+(st.iban?"<div><span>IBAN</span><b style=\"font-family:var(--mono);font-size:12px\">"+esc(st.iban)+"</b></div>":"")+"<div><span>"+t("title")+"</span><b>"+esc(st.title)+"</b></div><div><span>"+t("from")+"</span><b>"+st.cur+"</b></div><div><span>"+t("fee")+"</span><b>"+money(0,st.cur)+"</b></div><div><span>"+t("arrives")+"</span><b>"+t("instant")+'</b></div></div><button class="btn" id="s3n">'+t("confirm")+'</button><button class="btn ghost" data-close>'+t("cancel")+"</button>";
-    $("s3n").onclick=function(){bioThen(function(){S.bal[st.cur]=+(S.bal[st.cur]-a).toFixed(2);addTx({t:st.to,cat:"transfer",a:-a,cur:st.cur,note:st.title});$("sheetBody").innerHTML=successHtml(t("sent"),money(a,st.cur)+" → "+esc(st.to)+". "+t("sentLead"))})}}
+    $("s3n").onclick=function(){bioThen(function(){mission("send");S.bal[st.cur]=+(S.bal[st.cur]-a).toFixed(2);addTx({t:st.to,cat:"transfer",a:-a,cur:st.cur,note:st.title});$("sheetBody").innerHTML=successHtml(t("sent"),money(a,st.cur)+" → "+esc(st.to)+". "+t("sentLead"))})}}
   if(st.to){openSheet("");step2()}else step1()}
 
 /* payment code */
 function flowCode(){var left=120,code="";function gen(){code=String(Math.floor(100000+Math.random()*900000));left=120}gen();
   openSheet('<h3>'+t("payCode")+'</h3><p class="lead">'+t("codeLead")+'</p><div class="code" id="code"></div><div class="timer"><i id="tbar" style="width:100%"></i></div><p class="amount-hint" id="tleft"></p><button class="btn ghost" id="newc">'+t("codeNew")+'</button><p class="note">'+t("demoInfo")+"</p>",function(){clearInterval(iv)});
   function draw(){$("code").textContent=code.slice(0,3)+" "+code.slice(3);$("tbar").style.width=(left/120*100)+"%";$("tleft").textContent=t("codeExp")+" "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")}
-  draw();var iv=setInterval(function(){left--;if(left<=0)gen();if($("code"))draw();else clearInterval(iv)},1000);$("newc").onclick=function(){gen();draw()}}
+  draw();var iv=setInterval(function(){left--;if(left<=0)gen();if($("code"))draw();else clearInterval(iv)},1000);$("newc").onclick=function(){gen();draw()};mission("code")}
 
 /* exchange */
 function flowExchange(){var st={from:"PLN",s:""};
   function draw(){var to=st.from==="PLN"?"EUR":"PLN",a=parseFloat((st.s||"0").replace(",","."))||0,r=st.from==="PLN"?1/EURPLN:EURPLN,got=+(a*r).toFixed(2);
-    $("sheetBody").innerHTML='<h3>'+t("exchange")+'</h3><p class="lead">'+t("rate")+": 1 EUR = "+EURPLN.toLocaleString(loc(),{minimumFractionDigits:4})+' PLN</p><div class="seg"><button data-from="PLN" class="'+(st.from==="PLN"?"on":"")+'">PLN → EUR</button><button data-from="EUR" class="'+(st.from==="EUR"?"on":"")+'">EUR → PLN</button></div><div class="amount-hint">'+t("exFrom")+'</div><div class="amount-display num">'+(st.s||"0")+"<small>"+st.from+'</small></div><div class="amount-hint'+(a>S.bal[st.from]?" err":"")+'">'+(a>S.bal[st.from]?t("tooMuch"):t("exTo")+": <b>"+money(got,to)+"</b>")+"</div>"+keypad()+'<button class="btn" id="exn"'+(a>0&&a<=S.bal[st.from]?"":" disabled")+">"+t("qExchange")+"</button>";
+    $("sheetBody").innerHTML='<h3>'+t("exchange")+'</h3><p class="lead">'+(FX?t("fxLive")+" "+FX.date:t("fxSample"))+": 1 EUR = "+EURPLN.toLocaleString(loc(),{minimumFractionDigits:4})+' PLN</p><div class="seg"><button data-from="PLN" class="'+(st.from==="PLN"?"on":"")+'">PLN → EUR</button><button data-from="EUR" class="'+(st.from==="EUR"?"on":"")+'">EUR → PLN</button></div><div class="amount-hint">'+t("exFrom")+'</div><div class="amount-display num">'+(st.s||"0")+"<small>"+st.from+'</small></div><div class="amount-hint'+(a>S.bal[st.from]?" err":"")+'">'+(a>S.bal[st.from]?t("tooMuch"):t("exTo")+": <b>"+money(got,to)+"</b>")+"</div>"+keypad()+'<button class="btn" id="exn"'+(a>0&&a<=S.bal[st.from]?"":" disabled")+">"+t("qExchange")+"</button>";
     [].forEach.call(document.querySelectorAll("[data-key]"),function(k){k.onclick=function(){keyIn(st,k.getAttribute("data-key"));draw()}});
     [].forEach.call(document.querySelectorAll("[data-from]"),function(b){b.onclick=function(){st.from=b.getAttribute("data-from");st.s="";draw()}});
-    $("exn").onclick=function(){bioThen(function(){S.bal[st.from]=+(S.bal[st.from]-a).toFixed(2);S.bal[to]=+(S.bal[to]+got).toFixed(2);addTx({t:st.from+" → "+to,cat:"exchange",a:-a,cur:st.from});$("sheetBody").innerHTML=successHtml(t("exDone"),money(a,st.from)+" → "+money(got,to))})}}
+    $("exn").onclick=function(){bioThen(function(){S.bal[st.from]=+(S.bal[st.from]-a).toFixed(2);S.bal[to]=+(S.bal[to]+got).toFixed(2);mission("exchange");addTx({t:st.from+" → "+to,cat:"exchange",a:-a,cur:st.from});$("sheetBody").innerHTML=successHtml(t("exDone"),money(a,st.from)+" → "+money(got,to))})}}
   openSheet("");draw()}
 
 /* receive */
@@ -539,12 +644,12 @@ function fakeQR(){var n=25,seed=7,cells="";function rnd(){seed=(seed*9301+49297)
   for(var y=0;y<n;y++)for(var x=0;x<n;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(rnd()>.52)cells+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>'}
   return'<svg class="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"><g fill="#000">'+cells+"</g>"+finder(0,0)+finder(18,0)+finder(0,18)+"</svg>"}
 function flowReceive(){var iban=S.acc==="PLN"?"PL00 1234 5678 0000 0000 0000 4821":"LT00 1234 5000 0000 4821";
-  openSheet('<h3>'+t("receive")+' · '+S.acc+'</h3><p class="lead">'+t("recLead")+"</p>"+fakeQR()+'<div class="summary"><div><span>'+t("holder")+"</span><b>"+t("user")+'</b></div><div><span>IBAN</span><b style="font-family:var(--mono);font-size:12px">'+iban+'</b></div><div><span>BIC</span><b style="font-family:var(--mono)">DEMOXXXX</b></div></div><p class="note">⚠ '+t("demoIban")+'</p><button class="btn" id="cp">'+t("copy")+"</button>");
-  $("cp").onclick=function(){try{var p=navigator.clipboard&&navigator.clipboard.writeText(t("user")+" · "+iban+" · DEMO");if(p&&p.catch)p.catch(function(){})}catch(e){}toast(t("copied"))}}
+  openSheet('<h3>'+t("receive")+' · '+S.acc+'</h3><p class="lead">'+t("recLead")+"</p>"+fakeQR()+'<div class="summary"><div><span>'+t("holder")+"</span><b>"+esc(userName())+'</b></div><div><span>IBAN</span><b style="font-family:var(--mono);font-size:12px">'+iban+'</b></div><div><span>BIC</span><b style="font-family:var(--mono)">XXXXXXXX</b></div></div><p class="note">⚠ '+t("demoIban")+'</p><button class="btn" id="cp">'+t("copy")+"</button>");
+  $("cp").onclick=function(){try{var p=navigator.clipboard&&navigator.clipboard.writeText(userName()+" · "+iban+" · "+t("badge"));if(p&&p.catch)p.catch(function(){})}catch(e){}toast(t("copied"))}}
 
 /* top up */
 function flowTopup(){openSheet('<h3>'+t("topup")+'</h3><p class="lead">'+t("topLead")+'</p><div class="qas" style="grid-template-columns:repeat(3,1fr)">'+[100,250,500].map(function(v){return'<button class="btn ghost" style="margin:0" data-top="'+v+'">'+money(v,"PLN",{d:0})+"</button>"}).join("")+"</div>");
-  [].forEach.call(document.querySelectorAll("[data-top]"),function(b){b.onclick=function(){var v=+b.getAttribute("data-top");bioThen(function(){S.bal.PLN=+(S.bal.PLN+v).toFixed(2);addTx({t:"Visa •••• 0000",cat:"topup",a:v,cur:"PLN"});$("sheetBody").innerHTML=successHtml(t("topDone"),"+"+money(v,"PLN"))})}})}
+  [].forEach.call(document.querySelectorAll("[data-top]"),function(b){b.onclick=function(){var v=+b.getAttribute("data-top");bioThen(function(){S.bal.PLN=+(S.bal.PLN+v).toFixed(2);mission("topup");addTx({t:t("topup"),cat:"topup",a:v,cur:"PLN"});$("sheetBody").innerHTML=successHtml(t("topDone"),"+"+money(v,"PLN"))})}})}
 
 /* history */
 function flowHistory(){var st={f:"all",q:""};
@@ -562,28 +667,30 @@ function flowTrade(side,coin){var st={side:side,coin:coin||"BTC",s:""};
     $("sheetBody").innerHTML='<h3>'+(side==="buy"?t("buyT"):t("sellT"))+" "+COINS[st.coin].n+'</h3><p class="lead">1 '+st.coin+" = "+money(p,"PLN")+" · "+(side==="buy"?t("payWith"):t("receiveTo"))+'</p><div class="chips">'+Object.keys(COINS).map(function(k){return'<button class="chip'+(k===st.coin?" on":"")+'" data-coin2="'+k+'">'+k+"</button>"}).join("")+'</div><div class="amount-display num">'+(st.s||"0")+'<small>PLN</small></div><div class="amount-hint'+(a>max+1e-9?" err":"")+'">'+(a>max+1e-9?t("notEnough"):(side==="buy"?t("youGet")+": <b>"+cryptoAmt(qty,st.coin)+"</b>":t("available")+": "+cryptoAmt(own,st.coin)))+"</div>"+keypad()+'<button class="btn" id="trn"'+(ok?"":" disabled")+">"+(side==="buy"?t("buyT"):t("sellT"))+'</button><p class="note">'+t("demoInfo")+"</p>";
     [].forEach.call(document.querySelectorAll("[data-key]"),function(k){k.onclick=function(){keyIn(st,k.getAttribute("data-key"));draw()}});
     [].forEach.call(document.querySelectorAll("[data-coin2]"),function(c){c.onclick=function(){st.coin=c.getAttribute("data-coin2");draw()}});
-    $("trn").onclick=function(){bioThen(function(){if(side==="buy"){S.bal.PLN=+(S.bal.PLN-a).toFixed(2);S.crypto[st.coin]=(S.crypto[st.coin]||0)+qty;addTx({t:t("buyT")+" "+st.coin,cat:"crypto",a:-a,cur:"PLN"})}
+    $("trn").onclick=function(){bioThen(function(){if(side==="buy"){mission("crypto");S.bal.PLN=+(S.bal.PLN-a).toFixed(2);S.crypto[st.coin]=(S.crypto[st.coin]||0)+qty;addTx({t:t("buyT")+" "+st.coin,cat:"crypto",a:-a,cur:"PLN"})}
       else{S.bal.PLN=+(S.bal.PLN+a).toFixed(2);S.crypto[st.coin]=Math.max(0,own-qty);addTx({t:t("sellT")+" "+st.coin,cat:"crypto",a:a,cur:"PLN"})}
       $("sheetBody").innerHTML=successHtml(side==="buy"?t("bought"):t("soldT"),cryptoAmt(qty,st.coin)+" · "+money(a,"PLN"))})}}
   openSheet("");draw()}
 
 /* ============ events ============ */
-document.addEventListener("click",function(e){var el=e.target.closest("[data-act],[data-tab],[data-acc],[data-tx],[data-contact],[data-toggle],[data-set],[data-lang],[data-trade],[data-close]");if(!el)return;
+document.addEventListener("click",function(e){var el=e.target.closest("[data-task],[data-act],[data-tab],[data-acc],[data-tx],[data-contact],[data-toggle],[data-set],[data-lang],[data-trade],[data-close]");if(!el)return;
   if(el.hasAttribute("data-close")){closeSheet();return}
+  if(el.hasAttribute("data-task")){var q=el.getAttribute("data-task");TASKS.filter(function(x){return x[0]===q})[0][1]();return}
   if(el.hasAttribute("data-tab")){go(el.getAttribute("data-tab"));return}
   if(el.hasAttribute("data-lang")){lang=el.getAttribute("data-lang");try{localStorage.setItem(LKEY,lang)}catch(x){}render();return}
   if(el.hasAttribute("data-acc")){S.acc=el.getAttribute("data-acc");render();return}
   if(el.hasAttribute("data-tx")){flowTx(el.getAttribute("data-tx"));return}
   if(el.hasAttribute("data-contact")){flowSend(+el.getAttribute("data-contact"));return}
   if(el.hasAttribute("data-trade")){flowTrade(el.getAttribute("data-trade"),el.getAttribute("data-coin"));return}
-  if(el.hasAttribute("data-toggle")){var k=el.getAttribute("data-toggle");S.card[k]=!S.card[k];if(k==="frozen")toast(S.card.frozen?t("frozenT"):t("unfrozenT"));render();return}
+  if(el.hasAttribute("data-toggle")){var k=el.getAttribute("data-toggle");S.card[k]=!S.card[k];if(k==="frozen"){toast(S.card.frozen?t("frozenT"):t("unfrozenT"));if(S.card.frozen)mission("freeze")}render();celebrate();return}
   if(el.hasAttribute("data-set")){var s=el.getAttribute("data-set");S.set[s]=!S.set[s];render();return}
   var a=el.getAttribute("data-act");if(ACTS[a])ACTS[a]()});
 var ACTS={send:function(){flowSend()},receive:flowReceive,exchange:flowExchange,code:flowCode,topup:flowTopup,history:flowHistory,
-  hide:function(){S.hide=!S.hide;render()},notif:function(){toast(t("demoInfo"))},carddata:function(){toast(t("showDataT"))},order:function(){toast(t("orderT"))},
-  reset:function(){S=seed();Object.keys(S.prices).forEach(function(k){var p=BASE_PRICES[k],h=[];for(var i=0;i<24;i++){p=p*(1+(Math.random()-.5)*(k==="USDC"?.001:.018));h.push(p)}S.hist[k]=h;S.prices[k]=p});toast(t("resetT"));render()}};
+  hide:function(){S.hide=!S.hide;render()},tasks:flowTasks,notify:function(){flowNotify()},login:function(){flowLogin()},delacc:flowDelete,
+  logout:function(){api("/api/account",{action:"logout"}).then(function(){ME=null;render();toast(t("loggedOut"))}).catch(function(){toast(t("e_net"))})},carddata:function(){toast(t("showDataT"))},order:function(){toast(t("orderT"))},
+  reset:function(){S=seed();ALLDONE=false;Object.keys(S.prices).forEach(function(k){var p=BASE_PRICES[k],h=[];for(var i=0;i<24;i++){p=p*(1+(Math.random()-.5)*(k==="USDC"?.001:.018));h.push(p)}S.hist[k]=h;S.prices[k]=p});loadRates();toast(t("resetT"));render()}};
 document.addEventListener("input",function(e){if(e.target.id==="limit"){S.card.limit=+e.target.value;var v=$("limV");if(v)v.textContent=money(S.card.limit,"PLN",{d:0})}});
-document.addEventListener("change",function(e){if(e.target.id==="limit")render()});
+document.addEventListener("change",function(e){if(e.target.id==="limit"){mission("limit");render();celebrate()}});
 /* card flip */
 document.addEventListener("click",function(e){var c=e.target.closest("#bankCard");if(!c)return;var p=$("pan");c.style.transform="rotateY(180deg)";setTimeout(function(){p.textContent=p.textContent.indexOf("CVV")>=0?"•••• •••• •••• 4821":"CVV •••  ·  "+t("cvvHidden");c.style.transform=""},250)});
 $("jlLaunch").addEventListener("click",openJulia);$("jlClose").addEventListener("click",closeJulia);
@@ -591,12 +698,13 @@ $("jlTeaser").addEventListener("click",function(e){if(e.target.id==="jlTeaserX")
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("jlPanel").hidden)closeJulia()});
 $("demoBadge").addEventListener("click",function(){toast(t("demoInfo"))});
 /* welcome */
+try{if(localStorage.getItem("harascoin_seen"))$("welcome").style.display="none"}catch(x){}
 [].forEach.call(document.querySelectorAll("#welcome [data-lang]"),function(b){b.addEventListener("click",function(ev){ev.stopPropagation();lang=b.getAttribute("data-lang");try{localStorage.setItem(LKEY,lang)}catch(x){}i18nStatic();render()})});
-$("enter").addEventListener("click",function(){$("welcome").classList.add("gone");setTimeout(function(){$("welcome").style.display="none"},400);setTimeout(showTeaser,2500)});
+$("enter").addEventListener("click",function(){$("welcome").classList.add("gone");try{localStorage.setItem("harascoin_seen","1")}catch(x){}setTimeout(function(){$("welcome").style.display="none"},400);setTimeout(showTeaser,2500)});
 /* live sample prices */
-setInterval(function(){Object.keys(S.prices).forEach(function(k){var p=S.prices[k]*(1+(Math.random()-.5)*(k==="USDC"?.0006:.006));S.prices[k]=p;S.hist[k].push(p);if(S.hist[k].length>24)S.hist[k].shift()});
+setInterval(function(){if(LIVE)return;Object.keys(S.prices).forEach(function(k){var p=S.prices[k]*(1+(Math.random()-.5)*(k==="USDC"?.0006:.006));S.prices[k]=p;S.hist[k].push(p);if(S.hist[k].length>24)S.hist[k].shift()});
   if(TAB==="crypto"&&!$("sheet").classList.contains("on")){var l=$("coinList"),tt=$("crTotal");if(l)l.innerHTML=coinRows();if(tt)tt.textContent=money(cryptoValue(),"PLN",{mask:1})}},4000);
-i18nStatic();render();
+load();i18nStatic();render();loadRates();loadMe();setInterval(loadRates,300000);
 if("serviceWorker" in navigator)try{navigator.serviceWorker.register("/sw.js").catch(function(){})}catch(e){}
 })();
 </script>

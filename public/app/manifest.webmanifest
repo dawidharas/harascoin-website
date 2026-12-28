@@ -1,7 +1,7 @@
 {
  "name": "HarasCoin App",
  "short_name": "HarasCoin App",
- "description": "Interaktywne demo aplikacji HarasCoin.",
+ "description": "Ćwicz płatności, kartę i krypto bez prawdziwych pieniędzy.",
  "id": "/app/",
  "start_url": "/app/?utm_source=pwa",
  "scope": "/app/",

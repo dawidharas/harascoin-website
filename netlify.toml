@@ -1,4 +1,8 @@
-# harascoin.io: plain static site, no build step
+# harascoin.io: strona statyczna w public/ + funkcje aplikacji (konto, kursy, lista oczekujących)
 [build]
-  publish = "."
+  publish = "public"
   command = ""
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

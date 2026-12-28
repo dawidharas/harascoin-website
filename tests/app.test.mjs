@@ -57,5 +57,5 @@ test("kursy: część źródeł może nie działać", async () => {
   upstream = { "api.nbp.pl": { rates: [{ mid: 4.4261, effectiveDate: "2026-12-28" }] } };
   let r = await (await rates()).json(); assert.equal(r.fx.eur, 4.4261); assert.equal(r.coins, null);
   upstream["api.coingecko.com"] = ["bitcoin", "ethereum", "solana", "usd-coin"].map((id) => ({ id, current_price: 5, price_change_percentage_24h: -1, sparkline_in_7d: { price: Array(168).fill(1) } }));
-  r = await (await rates()).json(); assert.equal(r.coins.BTC.hist.length, 24);
+  r = await (await rates()).json(); assert.equal(r.coins.BTC.hist.length, 24); assert.equal(r.coins.BTC.hist.at(-1), 5, "historia w PLN");
 });

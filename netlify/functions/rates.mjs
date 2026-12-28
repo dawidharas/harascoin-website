@@ -20,7 +20,9 @@ async function coins() {
   const out = {};
   for (const c of d) {
     if (!IDS[c.id] || !pos(c.current_price)) continue;
-    const day = (c.sparkline_in_7d?.price || []).filter(pos).slice(-24);
+    // CoinGecko podaje historię zawsze w USD: przeliczamy ją tak, by kończyła się na bieżącej cenie w PLN.
+    const usd = (c.sparkline_in_7d?.price || []).filter(pos).slice(-24), k = c.current_price / usd.at(-1);
+    const day = usd.map((v) => v * k);
     out[IDS[c.id]] = { price: c.current_price, chg: Number(c.price_change_percentage_24h) || 0, hist: day };
   }
   if (Object.keys(out).length !== 4) throw new Error("coingecko shape");
